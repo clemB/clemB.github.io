@@ -19,8 +19,8 @@ const QST = [
   ['Le Grinch', 'Bloquer la dernière semaine avant Noël', '0/1', 0],
   ['Jamais deux sans trois', '3 blocages dans une même semaine', '2/3', 67],
   ['Triple barricade', 'Bloquer 3 jours d\'affilée', '2/3', 67],
-  ['Semaine noire', 'Les 5 jours d\'une même semaine', '2/5', 40],
-  ['Grand chelem', 'Bloquer chaque jour de la semaine', '4/5', 80],
+  ['Semaine noire', 'Bloquer les 5 jours d\'une même semaine.', '2/5', 40],
+  ['Grand chelem', 'Bloquer au moins une fois chaque jour de la semaine, sur toute la saison.', '4/5', 80],
   ['Le collectionneur', '10 mardis bloqués', '8/10', 80],
   ['Le cap des 20', 'Atteindre 20 blocages', '14/20', 70],
   ['Majorité absolue', 'Assiéger plus de la moitié des jours', '34 %', 68]

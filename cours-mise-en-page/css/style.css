@@ -1,0 +1,1507 @@
+/* ==========================================================================
+   COMPOSER LA PAGE — feuille de styles du site de cours
+   --------------------------------------------------------------------------
+   Sommaire
+     1. Jetons (couleurs, polices, grille)       → à modifier en priorité
+     2. Base (corps, liens, focus)
+     3. Grille de mise en page (12 colonnes) + calque des repères
+     4. Barre de navigation
+     5. Ouverture (titre du cours)
+     6. Diapositives : structure commune
+     7. Diapo « courant » (titre, problème, principes, schéma)
+     8. Diapo « références » (blocs image vides façon InDesign)
+     9. Diapo « exercice »
+    10. Diapos d'introduction et exercices finaux (tableau, calculateur…)
+    11. Polices propres à chaque courant
+    12. Schémas SVG
+    13. MODE PROJECTION (plein écran, une diapo à la fois)
+    13 bis. Diapos d’histoire (contexte, figures, signes, palette, frise…)
+    13 ter. Images (ouverture, contexte, portraits, œuvres)
+    15. Ouvertures de courant, l’époque en images, figures et leurs apports
+    16. Renvois vers les exercices, partie Exercices
+    17. Bandeau de références de l’ouverture (police, image)
+    18. Vocabulaire : trois diapos autour d’un schéma interactif
+    19. Pages particulières : sommaire, édito, ours, avec exemples
+    20. Fabrication : formats et reliures
+    21. Menu déroulant « Histoire »
+    22. Nouveau déroulé d’un chapitre (test sur le Bauhaus)
+    23. Époque sur 2 colonnes, trois objets clés, la typo, familles de caractères
+    24. Parties du cours : ouvertures, plan, notions (couleur, composition)
+    25. Pages couleur (mosaïques), anatomie d’une publication
+    14. Petits écrans et préférences d'accessibilité
+   ========================================================================== */
+
+
+/* 1. JETONS ================================================================
+   Concept : la page web est traitée comme un document InDesign. Une grille
+   de 12 colonnes, une ligne de base de 24 px, et des repères qu'on peut
+   afficher (touche G) aux couleurs par défaut d'InDesign : magenta pour les
+   marges, violet pour les colonnes. L'accent est le magenta d'imprimerie.
+   ------------------------------------------------------------------------- */
+:root {
+  /* Couleurs (thème clair) */
+  --papier:   #f6f7f9;   /* fond de page, blanc légèrement froid            */
+  --papier-2: #e9ebf0;   /* surfaces secondaires : blocs image, encadrés    */
+  --encre:    #16171c;   /* texte principal                                 */
+  --encre-2:  #555a66;   /* texte secondaire, légendes                      */
+  --filet:    #cfd3dc;   /* filets et bordures                              */
+  --accent:   #c0126f;   /* magenta d'imprimerie (M de CMJN, assombri)      */
+  --accent-doux: #f6dcea;/* fond teinté de l'accent                          */
+  --repere-marge:   #e01ee0; /* repères de marge InDesign (magenta)          */
+  --repere-colonne: #8b5cf6; /* repères de colonne InDesign (violet)          */
+
+  /* Polices : titre (linéale à chasse variable), texte (serif de labeur),
+     outil (chasse fixe, pour les valeurs, menus et mesures) */
+  --f-titre: "Archivo", "Arial Narrow", "Helvetica Neue", Arial, sans-serif;
+  --f-texte: "Source Serif 4", "Source Serif Pro", Georgia, "Times New Roman", serif;
+  --f-outil: "JetBrains Mono", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+
+  /* Grille */
+  --ligne: 1.5rem;          /* ligne de base : 24 px                        */
+  --gouttiere: 1.5rem;      /* gouttière : 24 px                            */
+  --largeur: 82rem;         /* largeur maximale du bloc de page             */
+  --marge: max(16px, 3vw);  /* marge latérale (voir .page)                  */
+
+  color-scheme: light;
+}
+
+/* Thème sombre : seulement les jetons sont redéfinis. */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --papier:   #121318;
+    --papier-2: #1d1f26;
+    --encre:    #eceef3;
+    --encre-2:  #a4a9b6;
+    --filet:    #333744;
+    --accent:   #ff5aa8;
+    --accent-doux: #3a1a2b;
+    --repere-marge:   #ff52ff;
+    --repere-colonne: #a78bfa;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --papier:   #121318;
+  --papier-2: #1d1f26;
+  --encre:    #eceef3;
+  --encre-2:  #a4a9b6;
+  --filet:    #333744;
+  --accent:   #ff5aa8;
+  --accent-doux: #3a1a2b;
+  --repere-marge:   #ff52ff;
+  --repere-colonne: #a78bfa;
+  color-scheme: dark;
+}
+
+
+/* 2. BASE ================================================================ */
+*, *::before, *::after { box-sizing: border-box; }
+
+html { scroll-behavior: smooth; scroll-padding-top: 4rem; }
+
+body {
+  margin: 0;
+  background: var(--papier);
+  color: var(--encre);
+  font-family: var(--f-texte);
+  font-size: 1.0625rem;          /* 17 px */
+  line-height: var(--ligne);     /* 24 px : texte calé sur la ligne de base */
+  font-optical-sizing: auto;
+  hyphens: auto;                 /* césure française (lang="fr" sur <html>) */
+  -webkit-font-smoothing: antialiased;
+  position: relative;            /* référence du calque des repères */
+}
+
+h1, h2, h3, h4 { margin: 0; font-weight: 700; text-wrap: balance; hyphens: manual; }
+p, ul, ol, dl, figure { margin: 0; }
+
+a { color: inherit; text-decoration-color: var(--accent); text-underline-offset: .18em; text-decoration-thickness: .08em; }
+a:hover { color: var(--accent); }
+
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; border-radius: 2px; }
+
+/* Étiquettes en chasse fixe : « Le problème », « Durée », etc. */
+.etiquette {
+  font-family: var(--f-outil);
+  font-size: .72em;
+  font-weight: 600;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+  color: var(--encre-2);
+}
+
+/* Lien externe : flèche ajoutée automatiquement */
+a[target="_blank"]::after { content: " ↗"; font-family: var(--f-outil); font-size: .85em; }
+
+/* Masqué visuellement mais lu par les lecteurs d'écran */
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+
+/* 3. GRILLE ===============================================================
+   .page  : le bloc de page (largeur max + marges latérales)
+   .g12   : une grille de 12 colonnes, à utiliser sur tout bloc à composer.
+   Placement : grid-column: <début> / <fin>, par ex. 1 / 6 ou 7 / -1.
+   ------------------------------------------------------------------------- */
+.page {
+  max-width: var(--largeur);
+  margin-inline: auto;
+  padding-left:  max(var(--marge), env(safe-area-inset-left, 0px));
+  padding-right: max(var(--marge), env(safe-area-inset-right, 0px));
+}
+
+.g12 {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  column-gap: var(--gouttiere);
+}
+.g12 > * { min-width: 0; }
+
+/* Calque des repères (bouton « Repères » ou touche G).
+   Le calque couvre toute la hauteur du document et reprend exactement la
+   largeur et les marges de .page : les colonnes tombent sous le contenu. */
+.calque-reperes {
+  position: absolute;
+  inset: 0;
+  z-index: 40;
+  pointer-events: none;
+  display: none;
+}
+.reperes-visibles .calque-reperes { display: block; }
+.calque-reperes .page { height: 100%; }
+.calque-reperes .g12 {
+  height: 100%;
+  /* les bords du bloc = repères de marge, en magenta */
+  box-shadow: -1px 0 0 var(--repere-marge), 1px 0 0 var(--repere-marge);
+}
+.calque-reperes span {
+  background: color-mix(in srgb, var(--repere-colonne) 9%, transparent);
+  border-inline: 1px solid color-mix(in srgb, var(--repere-colonne) 60%, transparent);
+}
+
+
+/* 4. BARRE DE NAVIGATION ================================================== */
+body::before {           /* bande sous l'encoche des téléphones */
+  content: ""; position: fixed; inset: 0 0 auto;
+  height: env(safe-area-inset-top, 0px); z-index: 10; background: var(--papier);
+}
+
+.barre {
+  position: sticky;
+  top: env(safe-area-inset-top, 0px);
+  z-index: 30;
+  background: color-mix(in srgb, var(--papier) 92%, transparent);
+  backdrop-filter: blur(8px);
+  border-bottom: 1px solid var(--filet);
+  font-family: var(--f-outil);
+  font-size: .78rem;
+  line-height: 1.2;
+}
+.barre .page { display: flex; align-items: center; gap: 1rem; min-height: 3rem; }
+.barre__titre { font-weight: 600; text-decoration: none; white-space: nowrap; }
+.barre__liens {
+  display: flex; gap: .25rem; flex: 1; min-width: 0;
+  overflow-x: auto; scrollbar-width: none;
+  list-style: none; margin: 0; padding: 0;
+}
+.barre__liens a {
+  display: block; padding: .45rem .55rem; border-radius: 3px;
+  text-decoration: none; white-space: nowrap; color: var(--encre-2);
+}
+.barre__liens a:hover, .barre__liens a[aria-current="true"] { color: var(--encre); background: var(--papier-2); }
+.barre__outils { display: flex; gap: .4rem; }
+
+.bouton {
+  font: inherit; font-family: var(--f-outil); font-size: .78rem; font-weight: 600;
+  display: inline-flex; align-items: center; gap: .45em;
+  padding: .45rem .7rem; border-radius: 3px; cursor: pointer;
+  color: var(--encre); background: transparent; border: 1px solid var(--filet);
+  white-space: nowrap;
+}
+.bouton:hover { border-color: var(--encre-2); }
+.bouton--plein { background: var(--encre); color: var(--papier); border-color: var(--encre); }
+.bouton--plein:hover { background: var(--accent); border-color: var(--accent); }
+.bouton[aria-pressed="true"] { border-color: var(--repere-colonne); color: var(--repere-colonne); }
+.bouton kbd { font: inherit; font-weight: 400; opacity: .6; }
+
+
+/* 5. OUVERTURE ============================================================ */
+.ouverture { padding-block: calc(var(--ligne) * 3) calc(var(--ligne) * 2); }
+
+
+/* 6. DIAPOSITIVES : STRUCTURE COMMUNE =====================================
+   Chaque <article class="diapo"> est à la fois un bloc de la page de
+   lecture et une diapositive en mode projection.
+   Les tailles internes sont en « em » : en projection, il suffit de
+   changer la taille de police de .diapo pour tout mettre à l'échelle.
+   ------------------------------------------------------------------------- */
+.diapo {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  column-gap: var(--gouttiere);
+  row-gap: calc(var(--ligne) * 1);
+  align-content: start;
+  padding-block: calc(var(--ligne) * 3);
+  border-top: 1px solid var(--filet);
+}
+.diapo > * { min-width: 0; grid-column: 1 / -1; }
+
+/* Folio : numéro de la diapo, posé en haut à droite comme un folio de page.
+   Il est généré par le script et sert de bouton « projeter à partir d'ici ». */
+.folio {
+  position: absolute; top: calc(var(--ligne) * 1); right: 0;
+  font-family: var(--f-outil); font-size: .72rem; letter-spacing: .06em;
+  color: var(--encre-2); background: none; border: 0; padding: .2rem .3rem; cursor: pointer;
+}
+.folio:hover { color: var(--accent); }
+.folio::after { content: "projeter ▸"; position: absolute; right: 100%; padding-right: .4em; white-space: nowrap; opacity: 0; transition: opacity .15s; }
+.folio:hover::after, .folio:focus-visible::after { opacity: 1; }
+
+/* Titre de section (h2) commun */
+.diapo h2 { font-family: var(--f-titre); font-size: 3.4em; line-height: 1; letter-spacing: -.02em; }
+.diapo h3 { font-family: var(--f-titre); font-size: 1.9em; line-height: 1.1; font-weight: 700; letter-spacing: -.01em; font-stretch: 90%; }
+
+/* Ligne d'en-tête en chasse fixe (« Séance 1 · 1455 → 1800 ») */
+.meta {
+  font-family: var(--f-outil); font-size: .8em; letter-spacing: .04em;
+  color: var(--encre-2); display: flex; flex-wrap: wrap; gap: .3em 1.2em;
+}
+.meta strong { color: var(--accent); font-weight: 600; }
+
+/* Paragraphe d'appel, plus grand */
+.chapo { font-size: 1.3em; line-height: 1.4; max-width: 34em; }
+
+/* Listes à puces en tiret cadratin */
+.liste { list-style: none; padding: 0; display: grid; gap: .55em; }
+.liste li { padding-left: 1.3em; position: relative; line-height: 1.4; }
+.liste li::before { content: "—"; position: absolute; left: 0; color: var(--accent); }
+.liste b { font-weight: 600; }
+
+/* Diapos de séparation (début de partie) */
+.diapo--partie { background: var(--encre); color: var(--papier); border: 0; padding-inline: var(--gouttiere); margin-inline: calc(var(--gouttiere) * -1); }
+.diapo--partie .meta { color: color-mix(in srgb, var(--papier) 70%, transparent); }
+.diapo--partie .folio { color: color-mix(in srgb, var(--papier) 70%, transparent); right: var(--gouttiere); }
+
+
+/* 7. DIAPO « COURANT » ==================================================== */
+.courant__tete { grid-column: 1 / -1; display: grid; grid-template-columns: minmax(0, 1fr); gap: .6em; }
+.courant__police { font-family: var(--f-outil); font-size: .72em; color: var(--encre-2); }
+.courant__texte { grid-column: 1 / 7; display: grid; gap: 1.4em; align-content: start; }
+.courant__schema { grid-column: 8 / -1; align-self: start; }
+
+.probleme {
+  font-size: 1.35em; line-height: 1.35;
+  border-left: 3px solid var(--accent); padding-left: .8em;
+}
+.probleme .etiquette { display: block; font-size: .55em; margin-bottom: .3em; }
+
+
+/* 8. DIAPO « RÉFÉRENCES » ================================================
+   Les œuvres ne sont pas reproduites : chaque référence est un bloc image
+   vide, barré d'une croix comme un bloc graphique vide dans InDesign.
+   Pour ajouter une image libre de droits : remplacer
+   <div class="bloc-vide">…</div> par <img src="img/fichier.jpg" alt="…">.
+   ------------------------------------------------------------------------- */
+.refs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.5em var(--gouttiere); }
+.ref { display: grid; gap: .7em; align-content: start; }
+.ref img, .bloc-vide { width: 100%; max-width: 100%; aspect-ratio: 4 / 3; object-fit: cover; display: block; }
+.bloc-vide {
+  position: relative;
+  background:
+    linear-gradient(to top right, transparent calc(50% - .5px), var(--filet) calc(50% - .5px), var(--filet) calc(50% + .5px), transparent calc(50% + .5px)),
+    linear-gradient(to bottom right, transparent calc(50% - .5px), var(--filet) calc(50% - .5px), var(--filet) calc(50% + .5px), transparent calc(50% + .5px)),
+    var(--papier-2);
+  outline: 1px solid var(--filet);
+  display: grid; place-items: center;
+}
+.bloc-vide span {
+  font-family: var(--f-outil); font-size: .7em; letter-spacing: .05em;
+  background: var(--papier-2); padding: .3em .6em; color: var(--encre-2);
+}
+.ref figcaption { font-size: .82em; line-height: 1.4; display: grid; gap: .2em; }
+.ref figcaption b { font-weight: 600; }
+.ref .credit { font-family: var(--f-outil); font-size: .82em; color: var(--encre-2); }
+.refs__note { font-size: .82em; color: var(--encre-2); }
+
+
+/* 9. DIAPO « EXERCICE » =================================================== */
+.exo__cote { grid-column: 1 / 5; display: grid; gap: 1em; align-content: start; }
+.exo__corps { grid-column: 6 / -1; display: grid; gap: 1.2em; align-content: start; }
+.exo__corps p { line-height: 1.45; max-width: 36em; }
+
+/* La « pièce du Mook » que produit l'exercice */
+.piece {
+  background: var(--accent-doux); padding: .9em 1em; border-radius: 3px;
+  line-height: 1.35;
+}
+.piece .etiquette { display: block; color: var(--accent); margin-bottom: .2em; }
+.piece b { font-family: var(--f-titre); font-size: 1.15em; }
+
+.etapes { padding-left: 1.6em; display: grid; gap: .45em; line-height: 1.4; }
+.etapes li::marker { font-family: var(--f-outil); font-size: .85em; color: var(--accent); }
+
+/* Fiche technique : Durée / Livrable / Outils */
+.fiche { display: grid; grid-template-columns: max-content 1fr; gap: .45em 1.2em; font-size: .9em; line-height: 1.4; border-top: 1px solid var(--filet); padding-top: 1em; }
+.fiche dt { font-family: var(--f-outil); font-size: .78em; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--encre-2); padding-top: .15em; }
+.fiche dd { margin: 0; }
+
+/* Chemin de menu InDesign : Page › Marges et colonnes */
+.menu { font-family: var(--f-outil); font-size: .82em; background: var(--papier-2); padding: .05em .35em; border-radius: 2px; white-space: nowrap; }
+
+
+/* 10. INTRODUCTION ET EXERCICES FINAUX ==================================== */
+.titre-cours {
+  font-family: var(--f-titre);
+  font-size: clamp(3.2rem, 11vw, 9.5rem);
+  font-weight: 800; font-stretch: 112%;
+  line-height: .9; letter-spacing: -.035em;
+}
+.titre-cours em { font-style: normal; color: var(--accent); }
+.diapo--titre .chapo { grid-column: 1 / 9; }
+.reglages {          /* « réglages du document », comme la boîte Nouveau document */
+  grid-column: 1 / -1;
+  font-family: var(--f-outil); font-size: .75em; color: var(--encre-2);
+  display: flex; flex-wrap: wrap; gap: .3em 1.6em;
+  border-top: 1px solid var(--filet); padding-top: .9em;
+}
+.reglages b { color: var(--encre); font-weight: 600; }
+/* Couverture : les réglages de la grille descendent en bas de page */
+.diapo--titre .reglages { margin-top: calc(var(--ligne) * 4); }
+body.projection .diapo--titre.est-active { align-content: stretch; grid-template-rows: 1fr auto auto auto 1fr auto; }
+body.projection .diapo--titre.est-active > .meta { grid-row: 2; }
+body.projection .diapo--titre.est-active > .titre-cours { grid-row: 3; }
+body.projection .diapo--titre.est-active > .chapo { grid-row: 4; }
+body.projection .diapo--titre.est-active > .reglages { grid-row: 6; margin: 0; }
+
+.col-g { grid-column: 1 / 7; display: grid; gap: 1.2em; align-content: start; }
+.col-d { grid-column: 7 / -1; display: grid; gap: 1.2em; align-content: start; }
+.col-g p, .col-d p { line-height: 1.45; }
+
+/* Liste des éléments du Mook en pastilles */
+.pastilles { display: flex; flex-wrap: wrap; gap: .4em; list-style: none; padding: 0; }
+.pastilles li { font-family: var(--f-outil); font-size: .78em; border: 1px solid var(--filet); padding: .25em .6em; border-radius: 99px; }
+
+/* Tableau du parcours */
+.tableau-conteneur { grid-column: 1 / -1; overflow-x: auto; }
+.parcours { width: 100%; border-collapse: collapse; font-size: .9em; line-height: 1.3; min-width: 40em; }
+.parcours th { text-align: left; font-family: var(--f-outil); font-size: .75em; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--encre-2); padding: 0 .8em .6em 0; border-bottom: 1px solid var(--encre); }
+.parcours td { padding: .55em .8em .55em 0; border-bottom: 1px solid var(--filet); vertical-align: top; }
+.parcours td:first-child { font-family: var(--f-outil); color: var(--accent); width: 3em; font-variant-numeric: tabular-nums; }
+.parcours td:nth-child(2) { font-weight: 600; white-space: nowrap; }
+.parcours a { text-decoration: none; }
+
+/* Méthode en 4 temps */
+.methode { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--gouttiere); list-style: none; padding: 0; counter-reset: m; }
+.methode li { border-top: 3px solid var(--encre); padding-top: .7em; display: grid; gap: .3em; line-height: 1.35; counter-increment: m; }
+.methode li::before { content: counter(m); font-family: var(--f-outil); font-size: .8em; color: var(--accent); }
+.methode b { font-family: var(--f-titre); font-size: 1.25em; }
+/* Titres alignés d'une colonne à l'autre : chaque item occupe 3 rangées communes (numéro, titre, texte) */
+.methode li, .analyse li { grid-row: span 3; grid-template-rows: subgrid; align-content: start; }
+
+/* Les trois styles de l'exercice transversal */
+.trio { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--gouttiere); }
+.trio > div { border: 1px solid var(--filet); padding: 1em; display: grid; gap: .5em; align-content: start; line-height: 1.35; }
+.trio .etiquette { color: var(--accent); }
+
+/* Calculateur de calibrage */
+.calibrage { display: grid; gap: .8em; background: var(--papier-2); padding: 1.1em; border-radius: 3px; }
+.calibrage__champs { display: grid; grid-template-columns: repeat(auto-fit, minmax(9em, 1fr)); gap: .7em; }
+.calibrage label { display: grid; gap: .25em; font-family: var(--f-outil); font-size: .72em; color: var(--encre-2); line-height: 1.2; }
+.calibrage input {
+  font: inherit; font-family: var(--f-outil); font-size: 1.35em; color: var(--encre);
+  background: var(--papier); border: 1px solid var(--filet); border-radius: 2px;
+  padding: .3em .45em; width: 100%; font-variant-numeric: tabular-nums;
+}
+.calibrage input:focus-visible { outline-offset: 0; }
+.calibrage__resultat { font-size: 1.05em; line-height: 1.4; border-top: 1px solid var(--filet); padding-top: .7em; }
+.calibrage__resultat output { font-family: var(--f-outil); font-weight: 600; color: var(--accent); font-variant-numeric: tabular-nums; }
+
+/* Anatomie d'un article : liste de définitions en 2 colonnes */
+.anatomie { display: grid; grid-template-columns: max-content 1fr; gap: .35em 1em; font-size: .9em; line-height: 1.35; }
+.anatomie dt { font-weight: 600; }
+.anatomie dd { margin: 0; color: var(--encre-2); }
+
+/* Exemple de nom de fichier */
+.code { font-family: var(--f-outil); font-size: .85em; background: var(--papier-2); padding: .7em .9em; border-radius: 3px; overflow-x: auto; white-space: pre; line-height: 1.6; }
+.code b { color: var(--accent); font-weight: 600; }
+
+.pied { padding-block: calc(var(--ligne) * 2); border-top: 1px solid var(--filet); font-family: var(--f-outil); font-size: .75rem; color: var(--encre-2); line-height: 1.5; }
+.pied .page { display: flex; flex-wrap: wrap; gap: .5rem 2rem; justify-content: space-between; }
+.pied__pedago { flex-basis: 100%; order: 3; }   /* mention de l’exception pédagogique */
+.credit--pedago { font-style: italic; }
+
+
+/* 11. POLICES PROPRES À CHAQUE COURANT ====================================
+   Le titre de chaque courant est composé dans une police libre (Google
+   Fonts) qui évoque l'époque. La police historique est citée sous le titre.
+   ------------------------------------------------------------------------- */
+[data-courant="classique"]  h2 { font-family: "Garamond Premier Pro", "Adobe Garamond Pro", "EB Garamond", Garamond, "Times New Roman", serif; font-weight: 500; font-style: italic; letter-spacing: -.01em; font-size: 3.9em; }
+[data-courant="nouveau"]    h2 { font-family: "Auriol LT Std", "Auriol", "Federant", "Papyrus", Georgia, serif; font-weight: 400; letter-spacing: 0; }
+[data-courant="avantgarde"] h2 { font-family: "Anton", "Arial Black", Impact, sans-serif; font-weight: 400; letter-spacing: 0; font-size: 4.4em; text-transform: uppercase; }
+[data-courant="constructivisme"] h2 { font-family: "Rubik Mono One", "Arial Black", Impact, sans-serif; font-weight: 400; letter-spacing: -.04em; font-size: 2.9em; text-transform: uppercase; }
+[data-courant="destijl"]    h2 { font-family: var(--f-titre); font-stretch: 125%; font-weight: 800; text-transform: uppercase; letter-spacing: .01em; font-size: 3.4em; }
+[data-courant="bauhaus"]    h2 { font-family: "Futura PT", "Futura", "Jost", "Century Gothic", sans-serif; font-weight: 500; letter-spacing: -.01em; text-transform: lowercase; font-size: 4em; }
+[data-courant="suisse"]     h2 { font-family: "Neue Haas Grotesk Display Pro", "Helvetica Neue", "Helvetica", "Inter Tight", Arial, sans-serif; font-weight: 700; letter-spacing: -.045em; }
+[data-courant="postmoderne"] h2 { font-family: "Template Gothic", "Syne", "Arial Black", sans-serif; font-weight: 800; letter-spacing: -.03em; }
+[data-courant="deco"]       h2 { font-family: "Peignot LT Std", "Peignot", "Poiret One", "Futura", sans-serif; font-weight: 400; letter-spacing: .04em; text-transform: uppercase; }
+[data-courant="magazine"]   h2 { font-family: "Didot", "Linotype Didot", "Bodoni 72", "Bodoni Moda", serif; font-weight: 500; font-style: italic; letter-spacing: -.02em; }
+[data-courant="france"]     h2 { font-family: var(--f-titre); font-stretch: 62%; font-weight: 800; text-transform: uppercase; letter-spacing: -.01em; font-size: 4.2em; }
+[data-courant="aujourdhui"] h2 { font-family: "Bricolage Grotesque", "Archivo", sans-serif; font-weight: 700; letter-spacing: -.03em; }
+
+
+/* 12. SCHÉMAS SVG =========================================================
+   Les schémas utilisent ces classes : changer une couleur ici la change
+   dans tous les schémas, dans les deux thèmes.
+   ------------------------------------------------------------------------- */
+.schema { display: grid; gap: .6em; }
+.schema svg { width: 100%; height: auto; max-width: 100%; display: block; overflow: hidden; }
+.schema figcaption { font-size: .78em; line-height: 1.4; color: var(--encre-2); }
+.schema figcaption b { color: var(--encre); font-weight: 600; }
+
+.s-page   { fill: var(--papier); stroke: var(--encre-2); stroke-width: 1; }
+.s-fond   { fill: var(--papier-2); }
+.s-texte  { fill: url(#motif-lignes); }
+.s-ligne  { fill: var(--encre-2); }
+.s-encre  { fill: var(--encre); }
+.s-image  { fill: var(--encre-2); opacity: .45; }
+.s-accent { fill: var(--accent); }
+.s-diag   { stroke: var(--repere-marge); stroke-width: .8; fill: none; }
+.s-marge  { stroke: var(--repere-marge); stroke-width: 1; fill: none; stroke-dasharray: 3 2; }
+.s-module { fill: var(--repere-colonne); opacity: .14; }
+.s-trait  { stroke: var(--encre); stroke-width: 1.5; fill: none; }
+.s-trait-accent { stroke: var(--accent); stroke-width: 1.5; fill: none; }
+.s-habillage { fill: none; stroke: var(--repere-colonne); stroke-width: 1; stroke-dasharray: 2 2; }
+.s-mot    { font-family: var(--f-outil); font-size: 9px; fill: var(--encre-2); }
+.s-pli    { stroke: var(--encre); stroke-width: 1.5; }   /* le pli d’une double page */
+.s-grand  { font-family: "Template Gothic", "Syne", var(--f-titre); font-weight: 800; fill: var(--encre); }
+.s-multiply { mix-blend-mode: multiply; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .s-multiply { mix-blend-mode: screen; } }
+:root[data-theme="dark"] .s-multiply { mix-blend-mode: screen; }
+
+
+/* 13. MODE PROJECTION =====================================================
+   Activé par le bouton « Projeter » ou la touche P. Le script ajoute la
+   classe .projection sur <body> et .est-active sur la diapo affichée.
+   La diapo occupe un cadre 16:9 centré ; --cadre est sa largeur.
+   ------------------------------------------------------------------------- */
+body.projection {
+  --cadre: min(100vw, 177.78vh);         /* 16:9 qui tient dans l'écran */
+  overflow: hidden;
+  background: var(--papier-2);
+}
+body.projection .barre,
+body.projection .pied,
+body.projection .folio,
+body.projection .lecture-seule { display: none !important; }
+
+body.projection .diapo { display: none; }
+body.projection .diapo.est-active {
+  display: grid;
+  position: fixed; left: 50%; top: 50%; z-index: 50;
+  width: var(--cadre);
+  height: calc(var(--cadre) * 9 / 16);
+  transform: translate(-50%, -50%);
+  margin: 0;
+  font-size: calc(var(--cadre) / 64);   /* 30 px sur un écran 1920 px : augmenter le diviseur si une diapo déborde */
+  padding: 2.6em 3.4em 3em;
+  column-gap: 1.4em; row-gap: 1.1em;
+  background: var(--papier);
+  border: 0;
+  overflow: auto;
+  align-content: center;
+}
+body.projection .diapo--partie.est-active { background: var(--encre); }
+body.projection .diapo.est-active .titre-cours { font-size: 5.2em; }
+body.projection .diapo.est-active h2 { font-size: 3.1em; }
+/* En-tête plus bas sur les diapos de contenu : surtitre court, titre moins haut, plus de place au contenu */
+body.projection .diapo.est-active:not(.diapo--partie):not(.diapo--ouverture):not(.diapo--titre) h2 { font-size: 2.5em; }
+body.projection .diapo.est-active:not(.diapo--partie):not(.diapo--ouverture) > .meta { margin-bottom: -.4em; }
+body.projection .diapo.est-active .tableau-conteneur { overflow: visible; }
+body.projection .diapo.est-active .parcours { min-width: 0; font-size: .82em; }
+
+/* Bandeau de commande en bas d'écran (créé par le script) */
+.commande { display: none; }
+body.projection .commande {
+  display: flex; align-items: center; gap: .6rem;
+  position: fixed; z-index: 60;
+  right: max(1rem, env(safe-area-inset-right, 0px));
+  bottom: max(1rem, env(safe-area-inset-bottom, 0px));
+  font-family: var(--f-outil); font-size: .8rem; color: var(--encre-2);
+  opacity: .25; transition: opacity .2s;
+}
+body.projection .commande:hover, body.projection .commande:focus-within { opacity: 1; }
+.commande .bouton { background: var(--papier); }
+.commande__compteur { font-variant-numeric: tabular-nums; min-width: 4.5em; text-align: right; }
+
+/* Barre de progression fine en haut */
+body.projection .progression {
+  position: fixed; top: 0; left: 0; z-index: 60; height: 3px;
+  background: var(--accent); transition: width .25s;
+}
+.progression { display: none; }
+body.projection .progression { display: block; }
+
+/* Repères en projection : grille 12 colonnes dessinée sur le cadre */
+body.projection.reperes-visibles .calque-reperes { display: none; }
+body.projection.reperes-visibles .diapo.est-active {
+  background-image: repeating-linear-gradient(to right,
+    color-mix(in srgb, var(--repere-colonne) 10%, transparent) 0,
+    color-mix(in srgb, var(--repere-colonne) 10%, transparent) calc((100% - 11 * 1.4em) / 12),
+    transparent calc((100% - 11 * 1.4em) / 12),
+    transparent calc((100% - 11 * 1.4em) / 12 + 1.4em));
+  background-origin: content-box;
+  background-clip: content-box;
+  outline: 1px solid var(--repere-marge); outline-offset: -1px;
+}
+
+
+/* 13 bis. DIAPOS D'HISTOIRE ===============================================
+   Ouverture de courant, contexte, figures, signes, palette, polices,
+   frise, grille d'analyse et vocabulaire.
+   ------------------------------------------------------------------------- */
+
+/* Ouverture d'un courant : bandeau sombre, titre dans la police du courant */
+.diapo--ouverture h2 { font-size: 5em; }
+.diapo--ouverture .chapo { grid-column: 1 / 10; }
+.diapo--ouverture .courant__police { color: color-mix(in srgb, var(--papier) 60%, transparent); }
+.pastilles--inverse li { border-color: color-mix(in srgb, var(--papier) 35%, transparent); }
+.diapo--partie .meta strong { color: var(--accent); }
+
+/* Texte long sur deux colonnes de la grille */
+.texte-long { gap: .9em; }
+.texte-long p { max-width: 36em; }
+
+/* Dates clés : année en chasse fixe, événement à droite */
+.jalons { display: grid; grid-template-columns: max-content 1fr; gap: .5em 1em; line-height: 1.35; }
+.jalons dt { font-family: var(--f-outil); font-weight: 600; color: var(--accent); font-variant-numeric: tabular-nums; }
+.jalons dd { margin: 0; border-bottom: 1px solid var(--filet); padding-bottom: .5em; }
+
+/* Figures : cartes sur 3 colonnes */
+.figures { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.4em var(--gouttiere); }
+.figures li { display: grid; gap: .25em; align-content: start; border-top: 2px solid var(--encre); padding-top: .6em; line-height: 1.35; }
+.figures b { font-family: var(--f-titre); font-size: 1.2em; line-height: 1.15; }
+.dates { font-family: var(--f-outil); font-size: .75em; color: var(--encre-2); }
+
+/* Liens sous une œuvre */
+.ref .liens { display: flex; flex-wrap: wrap; gap: .2em 1em; }
+
+/* Signes distinctifs */
+.signes { display: grid; grid-template-columns: max-content 1fr; gap: .8em 1.2em; }
+.signes dt { font-family: var(--f-outil); font-size: .75em; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--accent); padding-top: .25em; }
+.signes dd { margin: 0; line-height: 1.4; border-bottom: 1px solid var(--filet); padding-bottom: .8em; }
+
+/* Palette : pastilles de couleur. Ces couleurs sont du contenu,
+   elles restent identiques dans les deux thèmes. */
+.palette { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: .6em; font-size: .78em; line-height: 1.25; }
+.palette li { display: grid; gap: .25em; }
+.pastille-couleur { display: block; aspect-ratio: 3 / 2; background: var(--c); border: 1px solid var(--filet); border-radius: 2px; }
+.palette code { font-family: var(--f-outil); font-size: .85em; color: var(--encre-2); }
+
+/* Polices de l'époque et leur équivalent libre */
+.polices { list-style: none; padding: 0; display: grid; gap: .7em; }
+.polices li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0 1em; align-items: baseline; border-bottom: 1px solid var(--filet); padding-bottom: .5em; }
+.polices b { font-weight: 600; }
+.polices .dates { grid-column: 1; }
+.specimen { grid-column: 2; grid-row: 1 / span 2; font-size: 1.6em; line-height: 1; white-space: nowrap; }
+.equiv { grid-column: 1 / -1; font-size: .75em; color: var(--encre-2); font-style: italic; }
+
+/* Frise chronologique : --g = départ, --w = durée, en % de l'échelle */
+.frise { list-style: none; padding: 0; display: grid; gap: .35em; font-size: .9em; }
+.frise li { display: grid; grid-template-columns: 12em minmax(0, 1fr) 11em; gap: 1em; align-items: center; }
+.frise a { text-decoration: none; font-weight: 600; display: flex; gap: .6em; }
+.frise__num { font-family: var(--f-outil); color: var(--accent); width: 1.5em; }
+.frise__piste { position: relative; height: 1.1em; background: var(--papier-2); }
+.frise__barre { position: absolute; top: 0; bottom: 0; left: var(--g); width: var(--w); background: var(--encre); }
+.frise__barre--repere { background: repeating-linear-gradient(45deg, var(--encre-2) 0 3px, transparent 3px 6px); }
+.frise__barre--hors { width: 1.2em; background: var(--accent); }
+.frise__dates { font-family: var(--f-outil); font-size: .78em; color: var(--encre-2); }
+.frise__echelle { display: grid; grid-template-columns: 12em minmax(0, 1fr) 11em; gap: 1em; font-size: .9em; }
+.frise__graduations { position: relative; height: 1.4em; border-top: 1px solid var(--encre-2); }
+.frise__graduations span { position: absolute; left: var(--g); transform: translateX(-50%); font-family: var(--f-outil); font-size: .7em; color: var(--encre-2); padding-top: .2em; }
+.repere td { color: var(--encre-2); }
+
+/* Grille d'analyse : 8 questions sur 4 colonnes */
+.analyse { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1.3em var(--gouttiere); counter-reset: q; }
+.analyse li { display: grid; gap: .3em; align-content: start; counter-increment: q; line-height: 1.35; border-top: 1px solid var(--encre); padding-top: .5em; }
+.analyse li::before { content: counter(q); font-family: var(--f-outil); font-size: .8em; color: var(--accent); }
+.analyse b { font-family: var(--f-titre); font-size: 1.2em; }
+
+/* Vocabulaire : 3 colonnes */
+.lexique { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1em var(--gouttiere); }
+.lexique div { line-height: 1.35; }
+.lexique dt { font-weight: 600; }
+.lexique dd { margin: .1em 0 0; color: var(--encre-2); font-size: .92em; }
+
+body.projection .diapo--ouverture.est-active h2 { font-size: 5em; }
+body.projection .diapo.est-active .frise li,
+body.projection .diapo.est-active .frise__echelle { grid-template-columns: 11em minmax(0, 1fr) 10.5em; }
+
+
+/* 13 ter. IMAGES =========================================================
+   Images téléchargées depuis Wikimedia Commons (dossier img/), chacune avec
+   son auteur, sa licence et un lien vers sa page source (voir credits.json).
+   ------------------------------------------------------------------------- */
+.credit { overflow-wrap: anywhere; }
+
+/* Ouverture illustrée : texte à gauche, grande image à droite, vignettes */
+.diapo--ouverture .ouverture__texte { grid-column: 1 / -1; display: grid; grid-template-columns: minmax(0, 1fr); gap: 1em; align-content: start; }
+.ouverture__texte > * { grid-column: auto !important; }
+.diapo--ouverture .ouverture__texte .chapo { max-width: 34em; }
+.diapo--ouverture-illustree .ouverture__texte { grid-column: 1 / 8; }
+.ouverture__image { grid-column: 8 / -1; grid-row: 1 / span 2; display: grid; gap: .5em; align-content: start; }
+.ouverture__image img { width: 100%; max-width: 100%; height: 26rem; object-fit: contain; object-position: center top; background: color-mix(in srgb, var(--papier) 8%, transparent); }
+.ouverture__image figcaption, .vignettes span { font-size: .72em; line-height: 1.35; color: color-mix(in srgb, var(--papier) 70%, transparent); }
+.diapo--partie .credit { color: inherit; }
+.vignettes { grid-column: 1 / 8; list-style: none; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .8em; }
+.vignettes li { display: grid; gap: .3em; align-content: start; }
+.vignettes img { width: 100%; height: 7.5em; object-fit: cover; display: block; }
+
+/* Image de contexte au-dessus des dates clés */
+.contexte__image { display: grid; gap: .35em; }
+.contexte__image img { width: 100%; max-width: 100%; height: 13em; object-fit: cover; display: block; }
+.contexte__image figcaption { font-size: .72em; line-height: 1.35; color: var(--encre-2); }
+
+/* Portraits des figures */
+.figures li { grid-template-columns: 5em minmax(0, 1fr); column-gap: .9em; }
+.figures li > div { display: grid; gap: .25em; align-content: start; }
+.portrait { margin: 0; display: grid; gap: .2em; align-content: start; }
+.portrait img { width: 5em; height: 6em; object-fit: cover; object-position: center 20%; display: block; filter: grayscale(.15); }
+.portrait figcaption { font-size: .5em; line-height: 1.25; }
+.portrait figcaption .credit { color: var(--encre-2); }
+.portrait--vide { width: 5em; height: 6em; display: grid; place-items: center; background: var(--papier-2); font-family: var(--f-titre); font-size: 1em; font-weight: 700; color: var(--encre-2); }
+
+/* Œuvres : l'image n'est jamais recadrée */
+.ref img { object-fit: contain; background: var(--papier-2); }
+
+body.projection .portrait figcaption { display: none; }
+body.projection .ouverture__image img { height: 17em; }
+body.projection .contexte__image img { height: 6.5em; }
+body.projection .diapo.est-active .texte-long { font-size: .92em; }
+body.projection .diapo.est-active .jalons { font-size: .9em; gap: .3em 1em; }
+body.projection .diapo.est-active .jalons dd { padding-bottom: .3em; }
+body.projection .diapo--ouverture.est-active h2 { font-size: 4em; }
+body.projection .diapo--ouverture.est-active .chapo { font-size: 1.15em; }
+body.projection .vignettes img { height: 5em; }
+
+
+/* 14. PETITS ÉCRANS ET ACCESSIBILITÉ ===================================== */
+@media (max-width: 60rem) {
+  .diapo { font-size: .95rem; }
+  .courant__texte, .courant__schema,
+  .exo__cote, .exo__corps,
+  .col-g, .col-d,
+  .diapo--titre .chapo { grid-column: 1 / -1; }
+  .courant__schema { max-width: 34rem; }
+  .refs, .trio { grid-template-columns: 1fr 1fr; }
+  .methode, .figures, .analyse, .lexique { grid-template-columns: 1fr 1fr; }
+  .diapo--ouverture .chapo { grid-column: 1 / -1; }
+  .diapo--ouverture-illustree .ouverture__texte, .ouverture__image, .vignettes { grid-column: 1 / -1; grid-row: auto; }
+  .ouverture__image img { height: 20rem; }
+  .frise li, .frise__echelle { grid-template-columns: 9em minmax(0, 1fr); }
+  .frise__dates, .frise__echelle > span:last-child { display: none; }
+  .barre__titre { display: none; }
+}
+@media (max-width: 34rem) {
+  :root { --gouttiere: 1rem; }
+  .diapo { padding-block: calc(var(--ligne) * 2); }
+  .diapo h2 { font-size: 2.2em !important; hyphens: auto; overflow-wrap: break-word; }
+  .refs, .trio, .methode, .figures, .analyse, .lexique { grid-template-columns: 1fr; }
+  .palette { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .diapo--ouverture h2 { font-size: 2.6em !important; }
+  .bouton kbd { display: none; }
+  .folio::after { display: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  * { transition: none !important; }
+}
+
+/* Projection : l'ouverture garde l'essentiel (la police est citée en lecture) */
+body.projection .diapo--ouverture.est-active .courant__police { display: none; }
+
+
+/* 15. OUVERTURES DE COURANT ==============================================
+   Chaque ouverture est composée dans l'esthétique de son courant.
+   Structure commune : .ouverture__texte (gauche), .ouverture__image
+   (droite) et trois .motif décoratifs, activés ou non selon le courant.
+   Les couleurs sont celles du courant : elles ne changent pas avec le
+   thème clair ou sombre (fond et texte sont toujours définis ensemble).
+   ------------------------------------------------------------------------- */
+.diapo--ouverture {
+  --o-fond: var(--encre); --o-encre: var(--papier); --o-accent: var(--accent);
+  position: relative; overflow: hidden; isolation: isolate;
+  background: var(--o-fond); color: var(--o-encre);
+  border: 0; margin-inline: calc(var(--gouttiere) * -1); padding-inline: calc(var(--gouttiere) * 1.5);
+  align-content: center; min-height: 36rem;
+}
+.diapo--ouverture .ouverture__texte { grid-column: 1 / 8; grid-row: 1; position: relative; z-index: 2; display: grid; grid-template-columns: minmax(0, 1fr); gap: 1em; align-content: center; }
+.diapo--ouverture .ouverture__texte > * { grid-column: auto !important; }
+.diapo--ouverture .ouverture__image { grid-column: 8 / -1; grid-row: 1; position: relative; z-index: 2; display: grid; gap: .5em; align-content: center; margin: 0; }
+.diapo--ouverture .ouverture__image img { width: 100%; max-width: 100%; height: 26rem; object-fit: contain; background: none; display: block; }
+.diapo--ouverture .ouverture__image figcaption { font-size: .7em; line-height: 1.35; opacity: .75; color: inherit; }
+.diapo--ouverture .meta, .diapo--ouverture .courant__police { color: inherit; opacity: .8; }
+.diapo--ouverture .meta strong { color: var(--o-accent); opacity: 1; }
+.diapo--ouverture .credit { color: inherit; }
+.diapo--ouverture .pastilles li { border-color: currentColor; }
+.diapo--ouverture .folio { color: inherit; opacity: .6; right: var(--gouttiere); }
+.motif { position: absolute; z-index: 1; display: none; pointer-events: none; }
+
+/* Livre classique : une double page de livre, vélin et rouge de rubrique */
+[data-courant="classique"] .diapo--ouverture { --o-fond: #efe6d2; --o-encre: #1d1a17; --o-accent: #a3221b; }
+[data-courant="classique"] .motif--1 { display: block; top: 0; bottom: 0; left: 58%; width: 3em; transform: translateX(-50%); background: linear-gradient(to right, transparent, rgb(0 0 0 / .12) 50%, transparent); }
+[data-courant="classique"] .ouverture__texte { text-align: center; justify-items: center; padding-inline: 2em; }
+[data-courant="classique"] .ouverture__texte h2 { font-size: 4.4em; }
+[data-courant="classique"] .ouverture__texte .chapo { text-align: justify; text-align-last: center; }
+[data-courant="classique"] .ouverture__texte .pastilles li { border: 0; font-family: "Garamond Premier Pro", "Adobe Garamond Pro", "EB Garamond", serif; font-variant: small-caps; font-size: 1.1em; letter-spacing: .08em; }
+[data-courant="classique"] .ouverture__texte .pastilles li + li::before { content: "❧ "; color: var(--o-accent); }
+[data-courant="classique"] .ouverture__image img { outline: 1px solid #1d1a17; outline-offset: .6em; }
+
+/* Art nouveau : cadre arrondi, arche, olive et ocre */
+[data-courant="nouveau"] .diapo--ouverture { --o-fond: #ede3c6; --o-encre: #3b2a1e; --o-accent: #6f7d3c; }
+[data-courant="nouveau"] .motif--1 { display: block; inset: 1.2em; border: 2px solid #6f7d3c; border-radius: 3em; box-shadow: inset 0 0 0 .5em #ede3c6, inset 0 0 0 .6em #c99a3b; }
+[data-courant="nouveau"] .ouverture__texte { padding-left: 1.5em; }
+[data-courant="nouveau"] .ouverture__texte h2 { color: #6f7d3c; font-size: 4.6em; }
+[data-courant="nouveau"] .ouverture__image img { border-radius: 50% 50% 1em 1em / 30% 30% 1em 1em; object-fit: cover; border: .35em solid #c99a3b; background: #c99a3b; }
+
+/* Futurisme et dada : papier journal, collage, titre de travers */
+[data-courant="avantgarde"] .diapo--ouverture { --o-fond: #e9e1cf; --o-encre: #111; --o-accent: #c8211b; }
+[data-courant="avantgarde"] .motif--1 { display: block; right: -.1em; bottom: -.25em; font-family: "Anton", "Arial Black", sans-serif; font-size: 11em; line-height: .8; color: transparent; -webkit-text-stroke: 2px #c8211b; transform: rotate(-8deg); opacity: .55; }
+[data-courant="avantgarde"] .motif--1::before { content: "BOUM"; }
+[data-courant="avantgarde"] .ouverture__texte h2 { font-family: "Anton", "Arial Black", Impact, sans-serif; text-transform: uppercase; font-size: 6em; line-height: .9; transform: rotate(-4deg); transform-origin: left; }
+[data-courant="avantgarde"] .ouverture__texte .meta { font-family: "Rubik Mono One", monospace; font-size: .7em; }
+[data-courant="avantgarde"] .ouverture__image { transform: rotate(3deg); }
+[data-courant="avantgarde"] .ouverture__image img { background: #fff; padding: .4em; box-shadow: .4em .5em 0 rgb(0 0 0 / .25); }
+
+/* Constructivisme : bande rouge en diagonale, cercle noir */
+[data-courant="constructivisme"] .diapo--ouverture { --o-fond: #f2efe6; --o-encre: #111; --o-accent: #d6202a; }
+[data-courant="constructivisme"] .motif--1 { display: block; left: -10%; right: -10%; top: 58%; height: 4.5em; background: #d6202a; transform: rotate(-18deg); }
+[data-courant="constructivisme"] .motif--2 { display: block; width: 12em; height: 12em; border-radius: 50%; background: #111; left: 38%; top: -4em; }
+[data-courant="constructivisme"] .ouverture__texte h2 { transform: rotate(-6deg); transform-origin: left; font-size: 3.6em; text-transform: uppercase; }
+[data-courant="constructivisme"] .ouverture__texte .chapo { background: #f2efe6; padding: .3em .4em; }
+[data-courant="constructivisme"] .ouverture__image img { border: .4em solid #111; background: #f2efe6; }
+
+/* De Stijl : orthogonales noires et aplats primaires */
+[data-courant="destijl"] .diapo--ouverture { --o-fond: #f5f5f0; --o-encre: #111; --o-accent: #d52b1e; }
+[data-courant="destijl"] .motif--1 { display: block; left: 0; top: 0; width: 22%; height: 1.4em; background: #d52b1e; border-right: .6em solid #111; border-bottom: .6em solid #111; }
+[data-courant="destijl"] .motif--2 { display: block; right: 0; bottom: 0; width: 9em; height: 4em; background: #f4d00c; border-left: .6em solid #111; border-top: .6em solid #111; }
+[data-courant="destijl"] .motif--3 { display: block; left: 0; bottom: 0; width: 3.5em; height: 8em; background: #1d4fa0; border-right: .6em solid #111; border-top: .6em solid #111; }
+[data-courant="destijl"] .ouverture__texte { border-right: .6em solid #111; padding: 1em 2em 1em 4.5em; }
+[data-courant="destijl"] .ouverture__texte h2 { font-family: var(--f-titre); font-stretch: 125%; font-weight: 800; text-transform: uppercase; letter-spacing: .02em; font-size: 4.4em; }
+
+/* Bauhaus : cercle rouge, carré bleu, barre noire, bas de casse */
+[data-courant="bauhaus"] .diapo--ouverture { --o-fond: #f2efe6; --o-encre: #111; --o-accent: #d2232a; }
+[data-courant="bauhaus"] .motif--1 { display: block; width: 16em; height: 16em; border-radius: 50%; background: #d2232a; right: 22%; top: -5em; }
+[data-courant="bauhaus"] .motif--2 { display: block; width: 6em; height: 6em; background: #1f4e9c; left: 0; bottom: 0; }
+[data-courant="bauhaus"] .motif--3 { display: block; width: 0; height: 0; border-left: 3.5em solid transparent; border-right: 3.5em solid transparent; border-bottom: 6em solid #f2c200; left: 47%; bottom: 1.5em; }
+[data-courant="bauhaus"] .ouverture__texte h2 { border-bottom: .3em solid #111; padding-bottom: .1em; }
+[data-courant="bauhaus"] .ouverture__image img { background: #f2efe6; }
+
+/* Art déco : bleu nuit, rayons dorés, symétrie */
+[data-courant="deco"] .diapo--ouverture { --o-fond: #1b2a4a; --o-encre: #efe3c8; --o-accent: #c5a352; }
+[data-courant="deco"] .motif--1 { display: block; left: 50%; bottom: -60%; width: 160%; aspect-ratio: 1; transform: translateX(-50%); background: repeating-conic-gradient(from 0deg, rgb(197 163 82 / .16) 0 4deg, transparent 4deg 12deg); border-radius: 50%; }
+[data-courant="deco"] .ouverture__texte { text-align: center; justify-items: center; }
+[data-courant="deco"] .ouverture__texte h2 { color: #c5a352; font-size: 4.2em; letter-spacing: .12em; }
+[data-courant="deco"] .ouverture__image img { border: 2px solid #c5a352; outline: 2px solid #c5a352; outline-offset: .35em; background: #1b2a4a; }
+
+/* Style suisse : blanc, rouge, alignement à gauche, grille */
+[data-courant="suisse"] .diapo--ouverture { --o-fond: #ffffff; --o-encre: #111; --o-accent: #e1251b; }
+[data-courant="suisse"] .motif--1 { display: block; left: 0; top: 0; bottom: 0; width: .9em; background: #e1251b; }
+[data-courant="suisse"] .ouverture__texte h2 { font-size: 5.6em; line-height: .88; letter-spacing: -.055em; }
+[data-courant="suisse"] .ouverture__texte .pastilles li { border-radius: 0; border-width: 0 0 0 2px; border-color: #e1251b; }
+
+/* Magazine moderne : noir, Didot italique géant, photo pleine page */
+[data-courant="magazine"] .diapo--ouverture { --o-fond: #0f0f10; --o-encre: #fff; --o-accent: #c8102e; }
+[data-courant="magazine"] .ouverture__texte h2 { font-size: 5.4em; line-height: .95; }
+
+/* Graphisme français : rouge sérigraphie, pastille jaune, image de travers */
+[data-courant="france"] .diapo--ouverture { --o-fond: #e30613; --o-encre: #fff; --o-accent: #ffd400; }
+[data-courant="france"] .motif--1 { display: block; width: 9em; height: 9em; border-radius: 50%; background: #ffd400; right: 3%; top: 6%; transform: rotate(12deg); }
+[data-courant="france"] .ouverture__image { transform: rotate(-3deg); }
+[data-courant="france"] .ouverture__image img { background: #fff; padding: .45em; }
+
+/* Postmodernisme : couches fluo, trame, titre décalé */
+[data-courant="postmoderne"] .diapo--ouverture { --o-fond: #00b3b0; --o-encre: #111; --o-accent: #fff; }
+[data-courant="postmoderne"] .motif--1 { display: block; width: 55%; height: 75%; right: 6%; top: 10%; background: #ff3fa4; mix-blend-mode: multiply; transform: rotate(-7deg); }
+[data-courant="postmoderne"] .motif--2 { display: block; inset: 0; background: repeating-linear-gradient(0deg, rgb(0 0 0 / .07) 0 2px, transparent 2px 6px); }
+[data-courant="postmoderne"] .motif--3 { display: block; width: 7em; height: 7em; left: 50%; bottom: 8%; background: #ffe14d; border-radius: 50%; mix-blend-mode: multiply; }
+[data-courant="postmoderne"] .ouverture__texte h2 { text-shadow: .06em .06em 0 #ff3fa4, -.04em -.03em 0 #ffe14d; font-size: 4.6em; }
+[data-courant="postmoderne"] .ouverture__texte .meta { font-family: "Emperor", "Oakland", "VT323", monospace; font-size: 1.1em; }
+[data-courant="postmoderne"] .ouverture__image { transform: rotate(4deg); }
+
+/* Aujourd'hui : papier bouffant, une couleur signature, serif de lecture */
+[data-courant="aujourdhui"] .diapo--ouverture { --o-fond: #f3efe6; --o-encre: #151515; --o-accent: #ff5a36; }
+[data-courant="aujourdhui"] .motif--1 { display: block; left: 0; top: 0; bottom: 0; width: 1.2em; background: #ff5a36; }
+[data-courant="aujourdhui"] .ouverture__texte .chapo { font-family: "Newsreader", var(--f-texte); }
+
+/* Ouverture sans image : le texte prend toute la largeur */
+.diapo--ouverture:not(:has(.ouverture__image)) .ouverture__texte { grid-column: 1 / 11; }
+
+/* L'époque : trois colonnes de texte, puis une mini-frise en images */
+.epoque__texte { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--gouttiere); }
+.epoque__texte p { line-height: 1.45; }
+.mini-frise { grid-column: 1 / -1; list-style: none; padding: 1em 0 0; margin: 0; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: var(--gouttiere); border-top: 2px solid var(--encre); }
+.mini-frise li { display: grid; gap: .35em; align-content: start; position: relative; }
+.mini-frise li::before { content: ""; position: absolute; top: calc(-1em - 6px); left: 0; width: 10px; height: 10px; border-radius: 50%; background: var(--accent); }
+.mini-frise__annee { font-family: var(--f-outil); font-weight: 600; color: var(--accent); font-size: .85em; }
+.mini-frise img { width: 100%; height: 11em; object-fit: contain; object-position: left bottom; display: block; }
+.mini-frise__titre { font-size: .85em; line-height: 1.3; }
+.mini-frise__credit { font-size: .6em; line-height: 1.25; }
+.mini-frise__credit .credit { color: var(--encre-2); }
+
+/* Figures : ce qu'ils ont apporté, avec un petit portrait */
+.figures li { grid-template-columns: minmax(0, 1fr); border-top: 0; padding-top: 0; gap: .5em; }
+.figures li > div { display: flex; }
+.apport { margin: 0; display: grid; gap: .3em; }
+.apport img, .apport .specimen-grand, .apport--vide span { width: 100%; height: 10em; display: grid; place-items: center; object-fit: contain; background: var(--papier-2); }
+.apport figcaption { font-size: .72em; color: var(--encre-2); line-height: 1.3; }
+.apport--portrait img { object-fit: cover; object-position: center 25%; }
+.specimen-grand { font-size: 2.4em; line-height: 1; color: var(--encre); white-space: nowrap; overflow: hidden; height: 4.17em !important; }
+.apport--vide span { font-family: var(--f-titre); font-weight: 700; font-size: 1.1em; color: var(--encre-2); text-align: center; padding: .5em; }
+.figure__nom { display: flex; gap: .6em; align-items: center; }
+.figure__nom > div { display: grid; gap: .1em; }
+.portrait-mini { width: 2.6em; height: 2.6em; border-radius: 50%; object-fit: cover; object-position: center 20%; flex: none; }
+
+/* Projection */
+body.projection .diapo--ouverture.est-active { margin: 0; padding-inline: 3.4em; }
+body.projection .diapo--ouverture.est-active .ouverture__image img { height: 17em; }
+body.projection .diapo--ouverture.est-active .motif--1 { font-size: inherit; }
+body.projection .diapo.est-active .epoque__texte { font-size: .82em; }
+body.projection .diapo.est-active .mini-frise img { height: 6.5em; }
+body.projection .diapo.est-active .mini-frise__credit { display: none; }
+body.projection .diapo--figures.est-active .figures { grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 1em; font-size: .78em; }
+body.projection .diapo--figures.est-active .apport img,
+body.projection .diapo--figures.est-active .apport--vide span { height: 9em; }
+body.projection .diapo--figures.est-active .specimen-grand { height: 3.75em !important; }
+
+@media (max-width: 60rem) {
+  .diapo--ouverture .ouverture__texte, .diapo--ouverture .ouverture__image { grid-column: 1 / -1; grid-row: auto; }
+  .diapo--ouverture .ouverture__image img { height: 18rem; }
+  [data-courant="destijl"] .ouverture__texte { border-right: 0; padding-left: 1em; }
+  [data-courant="classique"] .motif--1 { display: none; }
+  .epoque__texte { grid-template-columns: 1fr; }
+  .mini-frise { grid-auto-flow: row; grid-template-columns: 1fr 1fr; }
+}
+@media (max-width: 34rem) {
+  .mini-frise { grid-template-columns: 1fr; }
+  .diapo--ouverture h2 { font-size: 2.6em !important; }
+  [data-courant="avantgarde"] .motif--1 { font-size: 6em; }
+}
+
+/* Ouvertures : le fond du courant l'emporte sur le fond de projection,
+   et l'image garde ses proportions (le cadre épouse l'image). */
+body.projection .diapo--ouverture.est-active { background: var(--o-fond); color: var(--o-encre); }
+.diapo--ouverture h2, .diapo--ouverture .chapo { color: inherit; }
+.diapo--ouverture .ouverture__image { justify-items: start; }
+.diapo--ouverture .ouverture__image img { width: auto; height: auto; max-height: 26rem; }
+body.projection .diapo--ouverture.est-active .ouverture__image img { height: auto; max-height: 17em; }
+body.projection .diapo--ouverture.est-active .ouverture__texte h2 { font-size: 4.2em; }
+body.projection [data-courant="avantgarde"] .diapo--ouverture.est-active .ouverture__texte h2 { font-size: 5em; }
+body.projection [data-courant="constructivisme"] .diapo--ouverture.est-active .ouverture__texte h2 { font-size: 3.2em; }
+body.projection [data-courant="suisse"] .diapo--ouverture.est-active .ouverture__texte h2 { font-size: 5em; }
+/* Les motifs se placent par rapport au bord de la diapo, pas à une zone de grille */
+.diapo--ouverture > .motif { grid-column: auto !important; grid-row: auto !important; }
+body.projection .diapo--ouverture.est-active { overflow: hidden; }
+[data-courant="nouveau"] .ouverture__texte { padding-left: 2.2em; }
+body.projection [data-courant="constructivisme"] .diapo--ouverture.est-active .ouverture__texte h2 { font-size: 2.5em; }
+[data-courant="constructivisme"] .ouverture__texte h2 { font-size: 2.8em; }
+[data-courant="postmoderne"] .diapo--ouverture .ouverture__texte { grid-column: 1 / 8; }
+[data-courant="postmoderne"] .motif--1 { width: 34%; right: 5%; }
+[data-courant="postmoderne"] .motif--3 { left: auto; right: 30%; }
+body.projection .diapo.est-active .parcours { font-size: .76em; }
+body.projection .diapo.est-active .signes { font-size: .95em; }
+[data-courant="postmoderne"] .diapo--ouverture .ouverture__texte { grid-column: 1 / 9; }
+[data-courant="postmoderne"] .motif--1 { mix-blend-mode: normal; width: 26%; height: 70%; right: 4%; top: 14%; }
+[data-courant="postmoderne"] .motif--3 { mix-blend-mode: normal; right: 24%; left: auto; bottom: 10%; }
+.specimen-grand { font-size: 1.7em; }
+body.projection .diapo.est-active[data-titre="Constructivisme · Signes"] { font-size: calc(var(--cadre) / 68); }
+
+
+/* 16. FICHE DE REPÈRES, RENVOIS ET PARTIE EXERCICES ======================
+   Après chaque ouverture, une fiche encadrée, toujours la même forme :
+   courant, dates, lieux, mots, typographie, image d'ouverture, exercice.
+   ------------------------------------------------------------------------- */
+.diapo--fiche { align-content: center; }
+.fiche-courant { grid-column: 3 / 11; border: 2px solid var(--encre); padding: 1.2em 1.6em 1.4em; display: grid; gap: .8em; background: var(--papier); }
+.fiche-courant > .etiquette { color: var(--accent); }
+.fiche-courant dl { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: .55em 1.4em; margin: 0; line-height: 1.4; }
+.fiche-courant dt { font-family: var(--f-outil); font-size: .75em; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--encre-2); padding-top: .25em; }
+.fiche-courant dd { margin: 0; }
+.fiche-courant dl > dd { border-top: 1px solid var(--filet); padding-top: .55em; }
+.fiche-courant dl > dt:first-of-type, .fiche-courant dl > dd:first-of-type { border-top: 0; padding-top: .25em; }
+.fiche-courant dl > dt { border-top: 1px solid var(--filet); padding-top: .8em; }
+.fiche-courant .pastilles { margin: 0; }
+.fiche-courant a { color: var(--accent); font-weight: 600; }
+
+/* Renvoi vers un exercice : petit encadré en bas de la leçon */
+.renvoi { grid-column: 1 / -1; margin: 0; }
+.renvoi a { display: inline-flex; flex-wrap: wrap; align-items: baseline; gap: .3em .8em; border: 2px solid var(--accent); padding: .5em .9em; text-decoration: none; color: var(--encre); font-weight: 600; }
+.renvoi a:hover, .renvoi a:focus-visible { background: var(--accent); color: var(--papier); }
+.renvoi a:hover .etiquette, .renvoi a:focus-visible .etiquette { color: inherit; }
+.renvoi .etiquette { color: var(--accent); }
+
+/* Sommaire de la partie Exercices */
+.exos { grid-column: 1 / -1; list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--gouttiere); }
+.exos a { display: grid; gap: .3em; height: 100%; border-top: 2px solid currentColor; padding-top: .5em; color: inherit; text-decoration: none; font-weight: 600; line-height: 1.3; }
+.exos a:hover, .exos a:focus-visible { color: var(--accent); }
+.exos .etiquette { color: inherit; opacity: .75; }
+.exos__courant { font-family: var(--f-outil); font-size: .7em; font-weight: 400; opacity: .75; }
+
+/* Frise : tous les courants pareils ; le livre classique, hors échelle, est hachuré et coupé */
+.frise__barre--hors { width: var(--w); background: repeating-linear-gradient(45deg, var(--encre) 0 3px, transparent 3px 7px); clip-path: polygon(0 0, 100% 0, 82% 50%, 100% 100%, 0 100%); }
+
+/* Livre classique : l'introduction alignée à gauche (fer à gauche) */
+[data-courant="classique"] .ouverture__texte .chapo { text-align: left; text-align-last: auto; hyphens: manual; }
+
+body.projection .diapo--fiche.est-active .fiche-courant { font-size: .95em; }
+body.projection .diapo--partie.est-active .exos { font-size: .9em; }
+
+@media (max-width: 60rem) {
+  .fiche-courant { grid-column: 1 / -1; padding: 1em; }
+  .exos { grid-template-columns: 1fr 1fr; }
+}
+@media (max-width: 34rem) {
+  .fiche-courant dl { grid-template-columns: minmax(0, 1fr); gap: .2em; }
+  .fiche-courant dl > dd { border-top: 0; padding-top: 0; }
+  .exos { grid-template-columns: 1fr; }
+}
+body.projection .diapo.est-active .parcours td:nth-child(-n+2) { white-space: nowrap; }
+body.projection .diapo.est-active .parcours td { padding-block: .3em; }
+
+
+/* 17. BANDEAU DE RÉFÉRENCES DE L'OUVERTURE ===============================
+   Bandeau sombre en bas de chaque ouverture : la police et l'image.
+   Toujours la même forme, quel que soit le courant.
+   ------------------------------------------------------------------------- */
+.diapo--ouverture { padding-bottom: 5.5rem; }
+.ouverture__refs {
+  position: absolute; left: 0; right: 0; bottom: 0; z-index: 3;
+  display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .4em 2em;
+  padding: .8rem calc(var(--gouttiere) * 1.5);
+  background: #141414; color: #e9e6df;
+  font-size: .78rem; line-height: 1.4;
+}
+.ouverture__refs p { margin: 0; }
+.ouverture__refs .etiquette { display: block; color: #9a958c; margin-bottom: .15em; }
+.ouverture__refs a, .ouverture__refs .credit { color: #e9e6df; }
+body.projection .diapo--ouverture.est-active { padding-bottom: 5em; }
+body.projection .diapo--ouverture.est-active .ouverture__refs { font-size: .62em; padding: .9em 5.5em 1em; }
+@media (max-width: 60rem) {
+  .diapo--ouverture { padding-bottom: 0; }
+  .ouverture__refs { position: static; grid-column: 1 / -1; grid-template-columns: 1fr; margin-inline: calc(var(--gouttiere) * -1.5); }
+}
+.diapo--ouverture > .ouverture__refs { grid-column: auto !important; grid-row: auto !important; }
+/* En projection, on laisse la place au bandeau de commande, en bas à droite */
+body.projection .diapo--ouverture.est-active .ouverture__refs { padding-left: 5.5em; padding-right: 17em; }
+@media (max-width: 60rem) { .diapo--ouverture > .ouverture__refs { grid-column: 1 / -1 !important; } }
+
+/* Lecture : chaque ouverture occupe toute la hauteur de l'écran, sous la
+   barre de navigation (3 rem). Le bandeau sombre reste collé en bas.
+   (En projection, chaque diapo garde son cadre 16:9.) */
+.diapo--ouverture { min-height: calc(100vh - 3rem); min-height: calc(100svh - 3rem); padding-top: 3rem; padding-bottom: 8rem; align-content: center; }
+.diapo--ouverture .ouverture__image img { max-height: min(60vh, 34rem); max-height: min(60svh, 34rem); }
+@media (max-width: 60rem) {
+  .diapo--ouverture { padding-bottom: 0; align-content: space-between; }
+  .diapo--ouverture .ouverture__image img { max-height: 38svh; }
+}
+[data-courant="bauhaus"] .motif--2, [data-courant="destijl"] .motif--3 { bottom: 4rem; }
+body.projection [data-courant="bauhaus"] .diapo--ouverture.est-active .motif--2, body.projection [data-courant="destijl"] .diapo--ouverture.est-active .motif--3 { bottom: 3.2em; }
+
+
+/* 18. VOCABULAIRE : TROIS DIAPOS AUTOUR D'UN SCHÉMA =====================
+   Termes à gauche et à droite, schéma au centre. Survoler (ou atteindre au
+   clavier) un terme allume la zone qui porte le même data-zone dans le
+   schéma, et inversement (projection.js, partie 6).
+   ------------------------------------------------------------------------- */
+.vocab { grid-column: 1 / -1; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.7fr) minmax(0, 1fr); gap: var(--gouttiere); align-items: center; }
+.vocab__termes { margin: 0; display: grid; gap: .5em; }
+.terme { padding: .5em .7em; border-left: 3px solid var(--filet); cursor: default; transition: background-color .15s, border-color .15s; }
+.terme dt { font-family: var(--f-titre); font-weight: 700; }
+.terme dd { margin: .15em 0 0; font-size: .88em; line-height: 1.35; color: var(--encre-2); }
+.terme:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.terme.est-survole { border-left-color: var(--accent); background: color-mix(in srgb, var(--accent) 10%, transparent); }
+.terme.est-survole dt { color: var(--accent); }
+.vocab__schema { margin: 0; }
+.vocab__schema figcaption { text-align: center; }
+
+/* Zones du schéma : invisibles au repos, allumées au survol */
+.z { fill: var(--accent); fill-opacity: 0; stroke: none; pointer-events: all; cursor: pointer; transition: fill-opacity .15s; }
+.z.est-survole { fill-opacity: .28; }
+.z--trait { fill: none; stroke: var(--accent); stroke-width: 1.2; stroke-dasharray: 4 3; stroke-opacity: .35; }
+.z--trait.est-survole { stroke-opacity: 1; stroke-width: 2; fill: none; }
+.z-ligne { stroke: var(--repere-colonne); stroke-width: .6; opacity: 0; transition: opacity .15s; }
+.z-ligne.est-survole { opacity: 1; }
+.s-ligne.est-survole, .s-encre.est-survole, .z-plein.est-survole, .s-image.est-survole { fill: var(--accent); }
+text.est-survole { fill: var(--accent); font-weight: 700; }
+.vignette.est-survole { stroke: var(--accent); stroke-width: 2; }
+.fleche { opacity: .35; }
+.fleche.est-survole { opacity: 1; stroke-width: 2.5; }
+
+body.projection .diapo--vocab.est-active { font-size: calc(var(--cadre) / 70); }
+body.projection .diapo--vocab.est-active .vocab__schema svg { max-height: 30em; }
+
+@media (max-width: 60rem) {
+  .vocab { grid-template-columns: 1fr 1fr; }
+  .vocab__schema { grid-column: 1 / -1; grid-row: 1; }
+}
+@media (max-width: 34rem) {
+  .vocab { grid-template-columns: 1fr; }
+}
+.z--trait { pointer-events: stroke; }
+/* Sur petit écran, le schéma reste visible pendant qu'on parcourt les termes */
+@media (max-width: 60rem) {
+  body:not(.projection) .vocab__schema { position: sticky; top: 3rem; z-index: 2; background: var(--papier); padding-bottom: .4em; }
+}
+
+
+/* 19. PAGES PARTICULIÈRES : SOMMAIRE, ÉDITO, OURS ========================
+   À gauche ce qu'il faut savoir, à droite un exemple de page composé en
+   HTML. La « maquette » imite une page imprimée : fond papier, ombre,
+   proportions d'une page de Mook (17 × 24 cm).
+   ------------------------------------------------------------------------- */
+.diapo--particuliere { align-items: center; }
+.particuliere__texte { grid-column: 1 / 6; display: grid; gap: .6em; align-content: start; }
+.particuliere__texte .chapo { font-size: 1.1em; }
+.particuliere__texte .etiquette { margin-top: .4em; color: var(--accent); }
+.particuliere__exemple { grid-column: 7 / -1; margin: 0; display: grid; gap: .5em; justify-items: center; }
+.particuliere__exemple figcaption { font-size: .72em; color: var(--encre-2); text-align: center; }
+
+.maquette {
+  width: 100%; max-width: 34rem; aspect-ratio: 17 / 24; overflow: hidden;
+  background: #fbfaf6; color: #1a1a1a; box-shadow: 0 .1em .2em rgb(0 0 0 / .15), 0 .8em 2em rgb(0 0 0 / .12);
+  padding: 7% 8% 9%; display: flex; flex-direction: column; gap: .7em;
+  font-family: "Source Serif 4", Georgia, serif; font-size: .92rem; line-height: 1.4;
+}
+.maquette p { margin: 0; }
+.mq-titre { hyphens: none; font-family: "Archivo", sans-serif; font-weight: 800; font-size: 2.3em; line-height: 1; letter-spacing: -.02em; }
+.mq-numero { font-family: "JetBrains Mono", monospace; font-size: .72em; color: #6b6b6b; border-bottom: 1px solid #1a1a1a; padding-bottom: .6em; }
+.mq-rubrique { font-family: "JetBrains Mono", monospace; font-size: .72em; text-transform: uppercase; letter-spacing: .08em; color: #c8102e; }
+
+/* Sommaire : folio en gros, titre, accroche */
+.mq-sommaire { list-style: none; margin: 0; padding: 0; display: grid; gap: .3em; }
+.mq-sommaire li:not(.mq-rubrique) { display: grid; grid-template-columns: 2.6em minmax(0, 1fr); column-gap: .6em; }
+.mq-sommaire li.mq-rubrique { margin-top: .3em; border-top: 1px solid #d6d2c8; padding-top: .4em; }
+.mq-folio { grid-row: span 2; font-family: "Archivo", sans-serif; font-weight: 800; font-size: 1.6em; line-height: 1; color: #c8102e; text-align: right; }
+.mq-sommaire b { font-family: "Archivo", sans-serif; font-weight: 700; line-height: 1.2; }
+.mq-sommaire li span:last-child { font-size: .85em; color: #555; font-style: italic; }
+
+/* Édito : une colonne, lettrine, signature */
+.maquette--edito { gap: .6em; }
+.maquette--edito .mq-titre { font-size: 2em; }
+.mq-texte { display: grid; gap: .7em; font-size: 1.05em; line-height: 1.5; text-align: left; hyphens: auto; }
+.mq-lettrine { float: left; font-family: "Archivo", sans-serif; font-weight: 800; font-size: 3.6em; line-height: .85; margin: .05em .08em 0 0; color: #c8102e; }
+.mq-signature { margin-top: auto !important; text-align: right; font-style: italic; }
+
+/* Ours : petit corps, deux colonnes de mentions */
+.maquette--ours { gap: .6em; }
+.maquette--ours .mq-titre { font-size: 1.6em; }
+.mq-ours { margin: 0; columns: 2; column-gap: 1.4em; font-size: .78em; line-height: 1.35; }
+.mq-ours div { break-inside: avoid; margin-bottom: .7em; }
+.mq-ours dt { font-family: "JetBrains Mono", monospace; font-size: .85em; text-transform: uppercase; letter-spacing: .05em; color: #6b6b6b; }
+.mq-ours dd { margin: .1em 0 0; }
+.mq-mention { margin-top: auto !important; font-size: .68em; color: #6b6b6b; border-top: 1px solid #d6d2c8; padding-top: .5em; }
+
+body.projection .diapo--particuliere.est-active { font-size: calc(var(--cadre) / 68); }
+body.projection .diapo--particuliere.est-active .maquette { max-width: none; font-size: .82em; height: 33.5em; width: 23.7em; aspect-ratio: auto; }
+
+@media (max-width: 60rem) {
+  .particuliere__texte, .particuliere__exemple { grid-column: 1 / -1; }
+}
+@media (max-width: 34rem) {
+  .maquette { aspect-ratio: auto; font-size: .78rem; }
+  .mq-ours { columns: 1; }
+}
+
+
+/* 20. FABRICATION : FORMATS ET RELIURES (avant les courants) ===================== */
+.diapo--format .format-schema { grid-column: 1 / 6; grid-row: 4; align-self: start; }
+.diapo--format .col-d { grid-row: 3 / span 2; }
+.reliures { width: 100%; border-collapse: collapse; font-size: .85em; line-height: 1.3; min-width: 46em; }
+.reliures th, .reliures td { text-align: left; vertical-align: top; padding: .5em .8em .5em 0; border-bottom: 1px solid var(--filet); }
+.reliures thead th { font-family: var(--f-outil); font-size: .78em; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--encre-2); border-bottom: 1px solid var(--encre); }
+.reliures tbody th { font-family: var(--f-titre); font-weight: 700; color: var(--accent); width: 9em; }
+.methode--fabrication { grid-template-columns: repeat(4, minmax(0, 1fr)); row-gap: 1.2em; }
+.methode--fabrication li { font-size: .92em; align-content: start; }
+body.projection .diapo--reliures.est-active { font-size: calc(var(--cadre) / 70); }
+body.projection .diapo.est-active .methode--fabrication { font-size: .82em; }
+@media (max-width: 60rem) { .methode--fabrication { grid-template-columns: 1fr 1fr; } .diapo--format .format-schema, .diapo--format .col-d { grid-column: 1 / -1; grid-row: auto; } }
+@media (max-width: 34rem) { .methode--fabrication { grid-template-columns: 1fr; } }
+
+
+/* 21. MENU DÉROULANT « HISTOIRE » =========================================
+   La barre ne garde que Intro, Histoire, Exercices, Le Mook. Les douze
+   chapitres sont dans un <details> : il s'ouvre au clic, au clavier
+   (Entrée, Espace) et au toucher, sans bibliothèque. Le chapitre en cours
+   s'affiche à côté de « Histoire » (projection.js, partie 4).
+   ------------------------------------------------------------------------- */
+.barre__liens { overflow: visible; align-items: center; }
+.deroulant { position: relative; }
+.deroulant summary {
+  list-style: none; cursor: pointer; display: flex; align-items: center; gap: .5em;
+  padding: .45rem .55rem; border-radius: 3px; color: var(--encre-2); white-space: nowrap;
+}
+.deroulant summary::-webkit-details-marker { display: none; }
+.deroulant summary::after { content: "▾"; font-size: .9em; transition: transform .15s; }
+.deroulant details[open] summary::after { transform: rotate(180deg); }
+.deroulant summary:hover, .deroulant details[open] summary { color: var(--encre); background: var(--papier-2); }
+.deroulant summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+.deroulant__courant { color: var(--accent); max-width: 14em; overflow: hidden; text-overflow: ellipsis; }
+.deroulant__courant:empty { display: none; }
+.deroulant__courant::before { content: "· "; color: var(--encre-2); }
+.deroulant__liste {
+  position: absolute; top: calc(100% + .4rem); left: 0; z-index: 40;
+  list-style: none; margin: 0; padding: .4rem; min-width: 21rem;
+  background: var(--papier); border: 1px solid var(--filet); border-radius: 4px;
+  box-shadow: 0 .6rem 1.6rem rgb(0 0 0 / .14);
+  max-height: calc(100vh - 5rem); overflow-y: auto;
+}
+.deroulant__liste a { display: grid; grid-template-columns: 2em minmax(0, 1fr) auto; gap: .6em; align-items: baseline; }
+.deroulant__num { color: var(--accent); }
+.deroulant__dates { color: var(--encre-2); font-size: .9em; }
+@media (max-width: 34rem) {
+  .deroulant__courant { display: none; }
+  .deroulant { position: static; }
+  .deroulant__liste { left: .5rem; right: .5rem; min-width: 0; }
+  .barre__liens { gap: 0; overflow-x: auto; }
+}
+
+
+/* 22. NOUVEAU DÉROULÉ D'UN CHAPITRE (test sur le Bauhaus) =================
+   L'époque : fiche d'identité, résumé court, « Pour aller plus loin » replié.
+   Les figures : cartes portrait, bio au clic. Les signes : grille illustrée,
+   puis bandes couleurs et polices. À regarder : planche-contact en fin de
+   chapitre, agrandissement dans une visionneuse (projection.js, partie 7).
+   ------------------------------------------------------------------------- */
+
+/* Repli « Pour aller plus loin » et « Sa bio » */
+.plus-loin summary { cursor: pointer; font-family: var(--f-outil); font-size: .8em; color: var(--accent); list-style: none; display: inline-flex; gap: .4em; align-items: center; }
+.plus-loin summary::-webkit-details-marker { display: none; }
+.plus-loin summary::before { content: "+"; display: inline-grid; place-items: center; width: 1.3em; height: 1.3em; border: 1px solid currentColor; border-radius: 50%; line-height: 1; }
+.plus-loin[open] summary::before { content: "−"; }
+.plus-loin__contenu { margin-top: .6em; display: grid; gap: .6em; font-size: .9em; line-height: 1.45; color: var(--encre-2); }
+
+/* L'époque */
+.diapo--epoque2 { align-items: start; }
+.identite { grid-column: 1 / 5; margin: 0; display: grid; gap: .2em; border: 2px solid var(--encre); padding: 1em 1.2em; }
+.identite dt { font-family: var(--f-outil); font-size: .72em; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--accent); }
+.identite dd { margin: 0 0 .6em; line-height: 1.35; }
+.identite dd:last-child { margin-bottom: 0; font-family: var(--f-titre); font-weight: 700; font-size: 1.15em; }
+.epoque2__texte { grid-column: 5 / 9; display: grid; gap: 1em; align-content: start; }
+.epoque2__resume { font-size: 1.15em; line-height: 1.45; margin: 0; }
+.epoque2__image { grid-column: 9 / -1; margin: 0; display: grid; gap: .4em; }
+.epoque2__image img { width: 100%; height: auto; max-height: 22rem; object-fit: cover; display: block; }
+.epoque2__image figcaption { font-size: .72em; color: var(--encre-2); line-height: 1.35; }
+
+/* Les figures : cartes */
+.cartes { grid-column: 1 / -1; list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: var(--gouttiere); }
+.carte { position: relative; display: grid; gap: .25em; align-content: start; }
+.carte__photo { aspect-ratio: 4 / 5; background: var(--papier-2); overflow: hidden; margin-bottom: .4em; }
+.carte__photo img { width: 100%; height: 100%; object-fit: cover; object-position: center 20%; display: block; filter: grayscale(1); transition: filter .2s; }
+.carte:hover .carte__photo img { filter: none; }
+.carte__initiales { display: grid; place-items: center; height: 100%; font-family: var(--f-titre); font-weight: 800; font-size: 2.4em; color: var(--encre-2); }
+.carte__nom { font-family: var(--f-titre); font-size: 1.05em; line-height: 1.15; }
+.carte__dates { font-family: var(--f-outil); font-size: .72em; color: var(--encre-2); }
+.carte__ligne { font-size: .88em; line-height: 1.35; }
+.bio { margin-top: .3em; }
+.bio[open] .plus-loin__contenu {
+  position: absolute; z-index: 5; left: -.6em; right: -.6em; top: 0;
+  margin: 0; padding: 1em; background: var(--papier); color: var(--encre);
+  border: 2px solid var(--encre); box-shadow: 0 .6em 1.4em rgb(0 0 0 / .15);
+}
+.bio[open] summary { position: relative; z-index: 6; }
+
+/* Les signes : grille illustrée, puis bandes */
+.signes2 { grid-column: 1 / -1; list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(var(--n, 5), minmax(0, 1fr)); gap: var(--gouttiere); }
+.signes2 li { display: grid; gap: .3em; align-content: start; }
+.signes2 svg { width: 100%; aspect-ratio: 1; background: var(--papier-2); display: block; }
+.signes2 b { font-family: var(--f-titre); font-size: 1.05em; margin-top: .3em; }
+.signes2 span { font-size: .86em; line-height: 1.35; color: var(--encre-2); }
+.signes2 .signe--typo img { width: 100%; aspect-ratio: 1; object-fit: cover; display: block; background: var(--papier-2); }
+body.projection .diapo--signes2.est-active .signes2 .signe--typo img { aspect-ratio: 4 / 3; }
+.s-grand-jost { fill: var(--encre); }
+.bandes { grid-column: 1 / -1; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr); gap: var(--gouttiere); border-top: 1px solid var(--filet); padding-top: 1em; }
+.palette--bande { display: flex; flex-wrap: wrap; gap: .8em; }
+.palette--bande li { width: 5.2em; }
+.visionneuse__texte .planche__titre { font-size: 1.15em; line-height: 1.35; margin: 0; }
+.polices2 { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1em; }
+.polices2 li { display: grid; gap: .15em; align-content: start; }
+.polices2 b { font-size: .9em; }
+.polices2 span { font-size: .72em; color: var(--encre-2); line-height: 1.3; }
+.polices2 .specimen2 { font-size: 2em; color: var(--encre); line-height: 1.1; white-space: nowrap; }
+.polices2 .specimen2--vide { font-size: .8em; color: var(--encre-2); font-style: italic; }
+.specimen2__img { height: 2.4em; width: auto; max-width: 100%; object-fit: contain; object-position: left; display: block; }
+
+/* À regarder : planche-contact */
+.planche { grid-column: 1 / -1; list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(9.5rem, 40%), 1fr)); gap: var(--gouttiere); }
+.planche li { display: grid; gap: .4em; align-content: start; }
+.planche__vignette { display: block; aspect-ratio: 1; width: 100%; padding: 0; border: 0; background: var(--papier-2); cursor: zoom-in; overflow: hidden; }
+.planche__vignette img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform .25s; }
+.planche__vignette:hover img, .planche__vignette:focus-visible img { transform: scale(1.05); }
+.planche__vignette:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.planche__vignette--vide { display: flex; align-items: center; justify-content: center; gap: .3em; text-align: center; padding: .5em; font-family: var(--f-outil); font-size: .75em; color: var(--encre-2); text-decoration: none; cursor: pointer; border: 1px dashed var(--filet); }
+.planche__titre { margin: 0; font-size: .78em; line-height: 1.3; }
+.planche__detail { display: none; }
+
+/* Visionneuse (créée par projection.js) */
+.visionneuse { border: 0; padding: 0; max-width: min(92vw, 70rem); max-height: 92vh; background: var(--papier); color: var(--encre); box-shadow: 0 1.5rem 4rem rgb(0 0 0 / .4); }
+.visionneuse::backdrop { background: rgb(0 0 0 / .75); }
+.visionneuse__corps { display: grid; grid-template-columns: minmax(0, 2fr) minmax(14rem, 1fr); }
+.visionneuse img { width: 100%; height: auto; max-height: 88vh; object-fit: contain; background: #111; display: block; }
+.visionneuse__texte { padding: 1.4rem; display: grid; gap: .8rem; align-content: start; font-size: .95rem; line-height: 1.45; }
+.visionneuse__texte .planche__detail { display: grid; gap: .6rem; }
+.visionneuse__texte .planche__liens { font-size: .8em; color: var(--encre-2); }
+.visionneuse__fermer { justify-self: end; }
+
+/* Projection */
+body.projection .diapo--epoque2.est-active .epoque2__image img { max-height: 15em; }
+body.projection .diapo--figures2.est-active .cartes { font-size: .85em; }
+body.projection .diapo--signes2.est-active { font-size: calc(var(--cadre) / 72); }
+body.projection .diapo--signes2.est-active .signes2 svg { aspect-ratio: 4 / 3; }
+body.projection .diapo--planche.est-active .planche { grid-template-columns: repeat(8, minmax(0, 1fr)); }
+
+@media (max-width: 60rem) {
+  .identite, .epoque2__texte, .epoque2__image { grid-column: 1 / -1; }
+  .cartes { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .signes2 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .bandes { grid-template-columns: 1fr; }
+  .visionneuse__corps { grid-template-columns: 1fr; }
+  .visionneuse img { max-height: 60vh; }
+}
+@media (max-width: 34rem) {
+  .cartes, .signes2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .polices2 { grid-template-columns: 1fr; }
+}
+/* Retouches après extension à tous les chapitres */
+.epoque2__texte--large { grid-column: 5 / 11; }
+.polices2 li { min-width: 0; }
+.polices2 .specimen2 { overflow: hidden; text-overflow: clip; max-width: 100%; font-size: 1.7em; }
+.palette--bande li { width: 5.6em; overflow-wrap: break-word; hyphens: auto; }
+.palette--bande code { font-size: .78em; }
+@media (max-width: 60rem) { .epoque2__texte--large { grid-column: 1 / -1; } }
+.polices2 .specimen2.specimen2--vide { font-size: .8em; white-space: normal; }
+.palette--bande { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: .6em; }
+.palette--bande li { width: auto; min-width: 0; }
+.palette--bande { column-gap: .6em; align-items: start; }
+.palette--bande li { align-content: start; }
+.palette--bande .pastille-couleur { width: 100%; height: 2.4em; aspect-ratio: auto; box-sizing: border-box; }
+
+
+/* 23. ÉPOQUE SUR DEUX COLONNES, TROIS OBJETS CLÉS, LA TYPO ===============
+   Généré par objets.py. L'époque : fiche | image. Les objets : mise en page,
+   police, méthode, puis les noms (bio au clic). La typo : familles,
+   connotation, assemblage, polices. Les familles : page de l'introduction.
+   ------------------------------------------------------------------------- */
+
+/* L'époque */
+.epoque2__gauche { grid-column: 1 / 7; display: grid; gap: 1em; align-content: start; }
+.epoque2__gauche h3 { margin: 0; }
+.diapo--epoque2 .identite { display: grid; grid-template-columns: 8.5em 1fr; column-gap: 1em; row-gap: .55em; }
+.diapo--epoque2 .identite dt { padding-top: .25em; }
+.diapo--epoque2 .identite dd { margin: 0; }
+.diapo--epoque2 .epoque2__image { grid-column: 7 / -1; align-self: center; }
+.diapo--epoque2 .epoque2__image img { max-height: 30rem; object-fit: contain; object-position: left; }
+.diapo--epoque2-seule .epoque2__gauche { grid-column: 1 / 10; }
+
+/* Trois objets clés */
+.objets { grid-column: 1 / -1; list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: calc(var(--gouttiere) * 1.5); }
+.objet { display: grid; gap: .3em; align-content: start; }
+.objet__type { margin: 0; font-family: var(--f-outil); font-size: .72em; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--accent); }
+.objet__image, .objet__police, .objet__schema { aspect-ratio: 16 / 11; width: 100%; background: var(--papier-2); margin-bottom: .4em; }
+.objet__image img { object-fit: contain; }
+.objet__police { display: grid; place-content: center; text-align: center; line-height: 1; }
+.objet__police span { font-size: 5.2em; }
+.objet__police small { font-size: .95em; line-height: 1.3; margin-top: .4em; color: var(--encre-2); }
+.objet__police svg, .objet__schema svg { width: 100%; height: 100%; display: block; }
+.objet__police svg { max-height: 9em; }
+.objet__titre { font-family: var(--f-titre); font-size: 1.15em; line-height: 1.15; }
+.objet__auteur { font-family: var(--f-outil); font-size: .72em; color: var(--encre-2); }
+.objet__voit { font-size: .92em; line-height: 1.4; }
+.objet .planche__titre, .objet .planche__detail { display: none; }
+.visionneuse__texte .planche__titre { display: block; }
+
+.noms { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: baseline; gap: .4em 1em; border-top: 1px solid var(--filet); padding-top: .8em; }
+.noms .etiquette { margin: 0; }
+.noms ul { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: .2em 1em; }
+.noms li { position: relative; }
+.nom summary { cursor: pointer; list-style: none; font-family: var(--f-titre); font-weight: 600; text-decoration: underline; text-decoration-color: var(--filet); text-underline-offset: .2em; }
+.nom summary::-webkit-details-marker { display: none; }
+.nom[open] summary { color: var(--accent); }
+.nom__bio { position: absolute; z-index: 6; bottom: calc(100% + .5em); left: 0; width: min(24em, 80vw); padding: 1em; background: var(--papier); border: 2px solid var(--encre); box-shadow: 0 .6em 1.4em rgb(0 0 0 / .15); font-size: .88em; line-height: 1.4; }
+.nom__bio p { margin: .4em 0 0; }
+.nom__bio span { font-family: var(--f-outil); font-size: .8em; color: var(--encre-2); }
+.noms li:nth-last-child(-n+2) .nom__bio { left: auto; right: 0; }
+.noms__aide { font-family: var(--f-outil); font-size: .7em; color: var(--encre-2); }
+
+/* Signes : la bande ne garde que les couleurs */
+.bandes--couleurs { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: start; gap: 1.5em; }
+.bandes--couleurs .palette--bande { max-width: 36em; }
+
+/* La typo */
+.typo__gauche { grid-column: 1 / 7; display: grid; gap: 1.1em; align-content: start; }
+.typo__bloc { display: grid; gap: .45em; }
+.typo__bloc .etiquette, .typo__assemblage .etiquette { margin: 0; }
+/* Familles et polices libres : des étiquettes, pas des phrases */
+.typo__etiquettes { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: .4em; }
+.typo__etiquettes li { font-family: var(--f-titre); font-weight: 700; font-size: 1.05em; padding: .25em .7em; border: 1.5px solid var(--encre); border-radius: 2em; }
+.typo__etiquettes--petites li { font-family: var(--f-outil); font-weight: 400; font-size: .75em; border-width: 1px; border-color: var(--filet); }
+/* Polices de l'époque : un grand « Aa » dans la police elle-même */
+.typo__specimens { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .8em; }
+.typo__specimens li { display: grid; align-content: start; gap: .1em; min-width: 0; }
+.typo__specimens .typo__aa { font-size: 3.4em; line-height: 1.05; color: var(--encre); border-bottom: 1px solid var(--filet); padding-bottom: .05em; margin-bottom: .1em; overflow: hidden; white-space: nowrap; }
+.typo__specimens .typo__aa--vide { color: transparent; -webkit-text-stroke: 1px var(--encre-2); font-family: var(--f-titre); }
+.typo__specimens b { font-size: .95em; line-height: 1.2; }
+.typo__specimens span:not(.typo__aa) { font-size: .72em; color: var(--encre-2); line-height: 1.3; }
+.typo__specimens .typo__note { font-family: var(--f-outil); color: var(--accent); }
+/* Ce qu'elles évoquent : trois mots-clés */
+.typo__mots { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: .2em 1em; }
+.typo__mots li { font-family: var(--f-titre); font-size: 1.8em; font-weight: 700; line-height: 1.1; color: var(--accent); }
+.typo__detail { margin: 0; font-size: .85em; color: var(--encre-2); line-height: 1.45; }
+.typo__assemblage { grid-column: 7 / -1; margin: 0; display: grid; gap: .5em; align-content: start; }
+.typo__libres { display: grid; gap: .4em; margin-top: .6em; }
+.assemblage__page { background: var(--papier); border: 1px solid var(--filet); padding: 1.4em 1.6em; box-shadow: 0 .4em 1em rgb(0 0 0 / .06); }
+.assemblage__titre { margin: 0 0 .3em; font-size: 2.8em; line-height: 1.05; color: var(--encre); }
+.assemblage__texte { margin: 0; font-size: 1.05em; line-height: 1.45; max-width: 30em; }
+.typo__assemblage figcaption { font-size: .78em; color: var(--encre-2); }
+
+/* Les familles de caractères */
+.familles { grid-column: 1 / -1; list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 1.2em var(--gouttiere); }
+.familles li { display: grid; gap: .15em; align-content: start; border-top: 1px solid var(--filet); padding-top: .4em; }
+.famille__ag { font-size: 3em; line-height: 1.1; color: var(--encre); }
+.familles b { font-family: var(--f-titre); }
+.famille__meta { font-family: var(--f-outil); font-size: .7em; color: var(--encre-2); }
+.famille__conno { font-size: .85em; font-style: italic; }
+.familles__regle { grid-column: 1 / -1; margin: 0; font-size: .88em; line-height: 1.45; }
+
+/* Projection */
+body.projection .diapo--objets.est-active, body.projection .diapo--typo.est-active, body.projection .diapo--familles.est-active { font-size: calc(var(--cadre) / 70); }
+body.projection .diapo--familles.est-active { font-size: calc(var(--cadre) / 72); }   /* les vraies polices installées peuvent être plus larges */
+body.projection .diapo--epoque2.est-active .epoque2__image img { max-height: 24em; }
+
+@media (max-width: 60rem) {
+  .epoque2__gauche, .diapo--epoque2 .epoque2__image, .diapo--epoque2-seule .epoque2__gauche,
+  .typo__gauche, .typo__assemblage { grid-column: 1 / -1; }
+  .objets { grid-template-columns: 1fr; }
+  .familles { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .bandes--couleurs { grid-template-columns: 1fr; }
+  .nom__bio, .noms li:nth-last-child(-n+2) .nom__bio { position: fixed; left: 1rem; right: 1rem; bottom: 1rem; width: auto; }
+}
+@media (max-width: 34rem) { .diapo--epoque2 .identite { grid-template-columns: 1fr; } }
+body.projection .diapo--typo-vocab.est-active { font-size: calc(var(--cadre) / 76); }
+
+
+/* 24. LE COURS EN SEPT PARTIES ============================================
+   Ouvertures de partie, plan du cours, diapos « notion » (texte à gauche,
+   schéma à droite), assembler les polices, connotations, lisibilité.
+   ------------------------------------------------------------------------- */
+.partie__plan { grid-column: 1 / -1; list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(15em, 100%), 1fr)); gap: .5em var(--gouttiere); counter-reset: p; }
+.partie__plan li { counter-increment: p; border-top: 1px solid color-mix(in srgb, var(--papier) 30%, transparent); padding-top: .4em; font-size: .95em; line-height: 1.3; }
+.partie__plan li::before { content: counter(p, decimal-leading-zero) " "; font-family: var(--f-outil); font-size: .75em; color: var(--accent); }
+.partie__plan a { color: inherit; text-decoration: none; }
+.partie__plan a:hover { text-decoration: underline; }
+.diapo--partie .chapo { color: var(--papier); }
+
+.plan-cours { grid-column: 1 / -1; list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--gouttiere); }
+.plan-cours a { display: grid; gap: .25em; text-decoration: none; color: inherit; border-top: 3px solid var(--encre); padding-top: .5em; height: 100%; }
+.plan-cours a:hover { border-color: var(--accent); }
+.plan__num { font-family: var(--f-outil); font-size: .75em; color: var(--accent); }
+.plan-cours b { font-family: var(--f-titre); font-size: 1.25em; }
+.plan-cours span:last-child { font-size: .88em; line-height: 1.35; color: var(--encre-2); }
+
+.diapo--notion .notion__chapo { grid-column: 1 / 6; margin: 0; }
+.diapo--notion .notion__liste { grid-column: 1 / 6; margin: 0; }
+.diapo--notion .notion__fig { grid-column: 6 / -1; grid-row: 3 / span 2; align-self: center; margin: 0; }
+.diapo--notion-large .notion__fig { grid-column: 1 / -1; grid-row: auto; }
+.diapo--notion-large .notion__chapo { grid-column: 1 / 7; }
+.diapo--notion-large .notion__liste { grid-column: 7 / -1; grid-row: 3 / span 2; }
+
+.methode--assembler { margin: 0; }
+.assembler { grid-column: 1 / -1; list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--gouttiere); }
+.assembler__cas { display: grid; gap: .3em; align-content: start; }
+.assembler__cas .assemblage__titre { font-size: 1.8em; }
+.assembler__cas .assemblage__texte { font-size: .95em; }
+.assembler__cas b { font-family: var(--f-titre); margin-top: .3em; }
+.assembler__cas--ok b { color: #1f7a3f; }
+.assembler__cas--non b { color: #b3261e; }
+.assembler__cas--non .assemblage__page { border-style: dashed; }
+.assembler__cas span { font-size: .85em; color: var(--encre-2); }
+
+.connotations { grid-column: 1 / -1; list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 1.2em var(--gouttiere); }
+.connotations li { display: grid; gap: .2em; align-content: start; }
+.connotations .pastille-couleur { aspect-ratio: 3 / 2; }
+.connotations b { font-family: var(--f-titre); }
+.connotations span:last-child { font-size: .88em; line-height: 1.35; color: var(--encre-2); }
+
+.lisibilites { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .8em; align-content: start; }
+.lis { padding: 1em; display: grid; gap: .2em; font-family: var(--f-titre); font-size: 1.05em; border: 1px solid var(--filet); }
+.lis b { font-size: 2em; line-height: 1; }
+.lis span { font-family: var(--f-outil); font-size: .7em; }
+.lis--non { opacity: .95; }
+
+body.projection .diapo--notion.est-active, body.projection .diapo--assembler.est-active, body.projection .diapo--connotations.est-active, body.projection .diapo--lisibilite.est-active { font-size: calc(var(--cadre) / 70); }
+
+@media (max-width: 60rem) {
+  .plan-cours { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .diapo--notion .notion__chapo, .diapo--notion .notion__liste, .diapo--notion .notion__fig,
+  .diapo--notion-large .notion__chapo, .diapo--notion-large .notion__liste { grid-column: 1 / -1; grid-row: auto; }
+  .assembler { grid-template-columns: 1fr; }
+  .connotations { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .lisibilites { grid-column: 1 / -1; }
+}
+.diapo--notion-large .notion__fig svg { max-height: 12em; width: auto; margin-inline: auto; }
+.connotations .pastille-couleur { aspect-ratio: 3 / 1; }
+
+
+/* 25. PAGES COULEUR ET ANATOMIE D'UNE PUBLICATION =========================
+   Une page par couleur : mosaïque de photos (clic : visionneuse) et texte.
+   Les formes d'article : trois schémas côte à côte.
+   ------------------------------------------------------------------------- */
+.diapo--une-couleur { border-top: .6em solid var(--c); align-items: start; }
+.mosaique { grid-column: 1 / 8; grid-row: 2 / span 3; list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); grid-auto-rows: 7.5em; gap: .4em; }
+.mosaique li { min-height: 0; }
+.mosaique li:first-child { grid-column: span 2; grid-row: span 2; }
+.mosaique .planche__vignette { aspect-ratio: auto; height: 100%; }
+.mosaique .planche__titre, .mosaique .planche__detail { display: none; }
+.une-couleur__texte { grid-column: 8 / -1; grid-row: 2 / span 4; display: grid; gap: .7em; align-content: start; }
+.une-couleur__texte h2 { display: flex; align-items: center; gap: .3em; margin: 0; }
+.une-couleur__pastille { width: .8em; height: .8em; border-radius: 50%; background: var(--c); border: 1px solid var(--filet); flex: none; }
+.une-couleur__valeurs { margin: 0; font-size: .75em; color: var(--encre-2); }
+.une-couleur__texte .etiquette { margin: 1.1em 0 0; }
+.une-couleur__texte p { margin: 0; line-height: 1.45; }
+.une-couleur__aide { grid-column: 1 / 8; grid-row: 5; margin: 0; font-family: var(--f-outil); font-size: .7em; color: var(--encre-2); }   /* sous la mosaïque */
+/* Les logos de marque : vignettes blanches, logo entier (contain) */
+.une-couleur__logos { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: .4em; }
+.une-couleur__logos li { display: contents; }
+.une-couleur__logos .planche__titre, .une-couleur__logos .planche__detail { display: none; }
+.une-couleur__logos .planche__vignette { width: 6.4em; height: 3.4em; padding: .35em; background: #fff; border: 1px solid var(--filet); border-radius: 3px; display: block; box-sizing: border-box; aspect-ratio: auto; cursor: zoom-in; }
+.une-couleur__logos .planche__vignette img { width: 100%; height: 100%; object-fit: contain; }
+.une-couleur__logos .planche__vignette:hover img { transform: none; }
+
+.formes { grid-column: 1 / -1; list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: calc(var(--gouttiere) * 1.5); }
+.formes li { display: grid; gap: .4em; align-content: start; }
+.forme__schema { background: var(--papier-2); display: grid; place-items: center; padding: .6em; }
+.forme__schema svg { height: 12em; width: auto; }
+.formes b { font-family: var(--f-titre); font-size: 1.15em; }
+.formes span { font-size: .92em; line-height: 1.4; }
+
+body.projection .diapo--une-couleur.est-active, body.projection .diapo--formes.est-active { font-size: calc(var(--cadre) / 70); }
+
+@media (max-width: 60rem) {
+  .mosaique, .une-couleur__texte, .une-couleur__aide { grid-column: 1 / -1; grid-row: auto; }
+  .mosaique { grid-auto-rows: 6em; }
+  .formes { grid-template-columns: 1fr; }
+}
+.mosaique { grid-auto-rows: 9em; }
+.mosaique li:last-child:nth-child(5) { grid-column: span 2; }
+.mosaique li:last-child:nth-child(4) { grid-column: span 3; }
+
+/* Signes : bandes Couleurs et Polices côte à côte en bas de diapo */
+.bandes--signes { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: start; gap: 2em; }
+.bandes--signes .bande .etiquette { margin: 0 0 .6em; }
+.bandes--signes .palette--bande { max-width: none; }
+.polices-bande { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .6em; }
+.polices-bande li { display: grid; gap: .1em; align-content: start; font-size: .78em; line-height: 1.3; }
+.polices-bande b { font-family: var(--f-titre); font-size: 1.1em; }
+.polices-bande span { color: var(--encre-2); }
+.polices-bande em { font-style: normal; color: var(--accent); }
+.polices-bande__source { margin: .7em 0 0; font-size: .68em; line-height: 1.3; color: var(--encre-2); font-style: italic; }
+@media (max-width: 760px) { .bandes--signes { grid-template-columns: 1fr; } }

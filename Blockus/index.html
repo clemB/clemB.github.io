@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Block'us</title>
+<meta name="claude:search" content="Block'us, Chronicles of Barricadia, est un petit site ludique qui transforme le calendrier des jours de blocage d'un IUT à l'automne 2026 en jeu de rôle fantasy. On y voit un registre du siège semaine par semaine, les scores de chaque jour, des succès débloqués, un journal de quêtes et un oracle avec sa formule qui simule les blocages de la semaine suivante, accessible dès l'accueil. Style parchemin, bois et dorures, façon MMORPG cartoon.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@400;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.19.0/dist/tabler-icons.min.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header class="hero">
+  <img class="scene" src="hero.jpg" alt="Illustration : un campus universitaire sur une colline d'automne, devant lequel s'élève une barricade de chaises, de tables et de barrières rayées, avec une citrouille d'Halloween.">
+  <div class="hero-in">
+    <p class="season">Saison 1 · automne 2026</p>
+    <h1><i class="ti ti-barrier-block" aria-hidden="true"></i> Block'us<span class="post">Chronicles of Barricadia</span></h1>
+    <p class="lede">Neuf semaines d'assauts, quatorze barricades et un mardi maudit. Quand frapperont les légions de Barricadia ?</p>
+    <a class="btn big cta" href="#oracle" id="cta"><i class="ti ti-crystal-ball" aria-hidden="true"></i> Prédire les prochains assauts</a>
+    <div class="hud" id="hud"></div>
+  </div>
+</header>
+
+<main>
+  <section class="band lore-band">
+    <article class="panel lore">
+      <h2 class="ribbon">Chroniques de Barricadia</h2>
+      <div class="lore-text">
+      <p>En l'an VI après la Grande Épidémie, alors que les feuilles d'automne tapissaient les collines, le paisible royaume de Renaudel vit s'élever à ses portes une étrange et redoutable fortification. On l'appela : le Blocus.</p>
+      <p>C'est au sixième jour d'octobre que les légions de Barricadia frappèrent pour la première fois. À l'aube, elles érigeaient devant la grande forteresse de verre de fragiles remparts faits de poubelles et de barrières. Aussi vite apparus, ces ouvrages disparaissaient mystérieusement dès le lendemain. Mais bientôt, le mal prit racine et se propagea au fil des semaines. Le mardi devint un jour maudit entre tous, frappé par la malédiction de l'entrave. Seul le mercredi, protégé par une aura aussi inexplicable que bienveillante, demeurait inviolé.</p>
+      <p>La trêve sacrée de la Fête des Morts offrit aux Renaudeliens une semaine de répit bien méritée. Mais sitôt les chrysanthèmes fanés, le Blocus se dressa de nouveau, plus tenace que jamais. Les voies d'accès furent à nouveau coupées, condamnant les braves gens du royaume à errer devant les grilles closes, incapables d'accomplir leurs quêtes quotidiennes et leurs rituels d'apprentissage.</p>
+      <p>Aujourd'hui, nul ne sait combien de lunes dureront les assauts de Barricadia. Dans l'ombre, on murmure qu'un Oracle au pouvoir occulte peut prédire l'issue du siège, à l'aide de ses dés runiques, de ses formules obscures et de son palantír braqué sur Barricadia.</p>
+      <p>Tapie dans les brumes de l'hiver, une sombre menace plane déjà sur l'ultime semaine avant la Fête du Solstice…</p>
+      </div>
+    </article>
+  </section>
+  <section class="band">
+    <div class="panel">
+      <h2 class="ribbon">Le registre du siège<a href="#note1" aria-label="voir la note">*</a></h2>
+      <div class="map" id="map"></div>
+    </div>
+  </section>
+
+  <section class="band">
+    <h2 class="title"><i class="ti ti-trophy" aria-hidden="true"></i> Succès débloqués <span class="count" id="achN"></span></h2>
+    <div class="cards" id="ach"></div>
+  </section>
+
+  <section class="band">
+    <h2 class="title"><i class="ti ti-map-2" aria-hidden="true"></i> Journal de quêtes <span class="count" id="qstN"></span></h2>
+    <div class="cards" id="qst"></div>
+  </section>
+
+  <section class="band">
+    <h2 class="title"><i class="ti ti-sparkles" aria-hidden="true"></i> Quêtes légendaires <span class="count" id="legN"></span></h2>
+    <p class="intro">Rarissimes, peut-être juste quelques murmures dans les couloirs du Grand Ministerium.</p>
+    <div class="cards" id="leg"></div>
+  </section>
+
+  <section class="band oracle-band">
+    <div class="panel" id="oracle">
+      <h2 class="ribbon">L'oracle et son grimoire</h2>
+      <img class="banner" src="oracle.jpg" alt="Illustration : un cabinet de voyance en bois, avec un grimoire ouvert couvert de symboles, une boule de cristal où l'on voit une petite barricade, une chouette en chapeau de magicien, deux dés qui roulent, un calendrier couvert de croix rouges et une citrouille.">
+      <div class="orc">
+        <div class="spell">
+          <h3 class="sub"><i class="ti ti-book-2" aria-hidden="true"></i> La formule</h3>
+          <p class="formula">P(blocage<sub>j,t</sub>) =
+            <span class="frac"><span>Σ<sub>k</sub> λ<sup>t−k</sup> · x<sub>j,k</sub> + 1</span><span>Σ<sub>k</sub> λ<sup>t−k</sup> + 2</span></span></p>
+          <details class="how">
+            <summary>Comment marche la formule ?</summary>
+            <p>La formule estime, pour chaque jour de la semaine, la probabilité qu'il soit bloqué, à partir des semaines déjà écoulées. C'est en gros la part de ce jour-là qui a été bloquée, avec deux réglages :</p>
+            <ul>
+              <li><b>x<sub>j,k</sub></b> vaut 1 si le jour j (lundi, mardi…) de la semaine k a été bloqué, 0 sinon.</li>
+              <li><b>λ</b>, la mémoire de l'oracle (entre 0,5 et 1), règle le poids du passé. À 1, toutes les semaines comptent autant. À 0,8, chaque semaine compte 80 % de la suivante : les semaines récentes pèsent davantage.</li>
+              <li><b>+1 et +2</b> : on part d'une probabilité de 50 % qu'on corrige avec les observations (lissage de Laplace). Cela évite d'annoncer 0 % ou 100 % sur un si petit nombre de semaines.</li>
+            </ul>
+            <p>Exemple, avec λ = 1 : 8 mardis bloqués sur 9 donnent (8 + 1) / (9 + 2) ≈ 82 %.</p>
+          </details>
+        </div>
+        <div class="dice">
+          <h3 class="sub"><i class="ti ti-cards" aria-hidden="true"></i> Le tirage<a href="#note2" aria-label="voir la note">**</a> <span class="when">semaine du 14 déc.</span></h3>
+          <div class="memo">
+            <label class="mlab" for="lam"><i class="ti ti-brain" aria-hidden="true"></i> Mémoire de l'oracle</label>
+            <div class="ends" aria-hidden="true">
+              <span><i class="ti ti-fish"></i> Poisson rouge</span>
+              <span>Rancunier <i class="ti ti-mood-angry"></i></span>
+            </div>
+            <input type="range" id="lam" min="0.5" max="1" step="0.05" value="0.8" aria-describedby="lamv">
+            <p class="memo-val" id="lamv">λ = <output id="lamo">0,80</output> · <span id="lamt"></span></p>
+          </div>
+          <div class="center"><button class="btn big" id="roll"><i class="ti ti-crystal-ball" aria-hidden="true"></i> Interroger l'oracle</button></div>
+          <div class="deck" id="pred"></div>
+          <p class="stats">Blocages attendus <b id="exp"></b><span class="sep">·</span>Au moins un <b id="one"></b></p>
+          <p class="verdict" id="res" aria-live="polite">L'oracle attend qu'on l'interroge…</p>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="foot">Block'us · Chronicles of Barricadia · données : relevé des jours de blocage de l'IUT, automne 2026.
+  <p id="note1">* Du lundi 5 octobre au mardi 8 décembre 2026. Vacances et 11 novembre exclus des calculs : 14 jours bloqués sur 41 jours de cours.</p>
+  <p id="note2">** Tirage simulé à partir de la formule. Les vraies décisions se prennent en AG… normalement !</p>
+  <p class="craft">Crafted with <i class="ti ti-heart" aria-label="amour"></i> by clemB, with Claude.</p>
+</footer>
+
+<div class="pop" id="pop" hidden>
+  <div class="pop-card" role="dialog" aria-modal="true" aria-labelledby="popT" aria-describedby="popM">
+    <span class="spark s1" aria-hidden="true"><i class="ti ti-sparkles"></i></span>
+    <span class="spark s2" aria-hidden="true"><i class="ti ti-star"></i></span>
+    <span class="spark s3" aria-hidden="true"><i class="ti ti-sparkles"></i></span>
+    <div class="pop-orb" aria-hidden="true"><i class="ti ti-crystal-ball"></i></div>
+    <p class="pop-kicker">L'Oracle a parlé</p>
+    <h2 id="popT"></h2>
+    <div class="pop-days" id="popD"></div>
+    <p id="popM" class="pop-msg"></p>
+    <div class="pop-act">
+      <button class="btn" id="popAgain"><i class="ti ti-refresh" aria-hidden="true"></i> Réinterroger</button>
+      <button class="btn ghost" id="popClose">Fermer</button>
+    </div>
+  </div>
+</div>
+
+<script src="app.js"></script>
+</body>
+</html>

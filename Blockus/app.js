@@ -1,0 +1,189 @@
+{
+const BLOCKS = ['2026-10-06','2026-10-08','2026-10-13','2026-10-15','2026-10-19','2026-10-20','2026-11-03','2026-11-10','2026-11-12','2026-11-17','2026-11-20','2026-11-26','2026-12-01','2026-12-08'];
+const HOLIDAY = '2026-11-11', BREAK_WEEK = '2026-10-26', END = '2026-12-08';
+const MONTHS = [['Octobre', 4], ['Novembre', 4], ['Décembre', 2]];
+const QUALIF = ['', 'Jour maudit', 'Jour béni', '', ''];
+
+const ACH = [
+  ['ti-skull', '#c0392b', 'Le fléau du mardi', 'Bloquer presque tous les mardis', '8 mardis sur 9'],
+  ['ti-repeat', '#a0522d', 'La série maudite', 'Enchaîner les mardis bloqués', '6 d\'affilée'],
+  ['ti-arrow-back-up', '#2f6fb3', 'Le retour du Jedi', 'Rebloquer un jeudi après une longue absence', '12 nov.'],
+  ['ti-swords', '#8e2b2b', 'La règle des deux', '2 blocages dans une même semaine', '5 fois'],
+  ['ti-bolt', '#d9822b', 'Double barricade', 'Bloquer 2 jours d\'affilée', '19 et 20 oct.'],
+  ['ti-run', '#3f8a3a', 'Pas de répit', 'Bloquer dès la semaine de rentrée', '3 nov.'],
+  ['ti-flame', '#b03a6a', 'Increvable', 'Toucher chaque semaine de cours', '9 semaines sur 9'],
+  ['ti-player-play', '#6a4fb3', 'Coup d\'envoi', 'Lancer le mouvement', '6 oct.']
+];
+const QST = [
+  ['Le sanctuaire du mercredi', 'Bloquer un mercredi', '0/1', 0],
+  ['Le Grinch', 'Bloquer la dernière semaine avant Noël', '0/1', 0],
+  ['Jamais deux sans trois', '3 blocages dans une même semaine', '2/3', 67],
+  ['Triple barricade', 'Bloquer 3 jours d\'affilée', '2/3', 67],
+  ['Semaine noire', 'Les 5 jours d\'une même semaine', '2/5', 40],
+  ['Grand chelem', 'Bloquer chaque jour de la semaine', '4/5', 80],
+  ['Le collectionneur', '10 mardis bloqués', '8/10', 80],
+  ['Le cap des 20', 'Atteindre 20 blocages', '14/20', 70],
+  ['Majorité absolue', 'Assiéger plus de la moitié des jours', '34 %', 68]
+];
+
+const iso = d => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+const $ = id => document.getElementById(id);
+
+/* HUD */
+$('hud').innerHTML = [['14', 'jours bloqués'], ['34 %', 'des jours assiégés'], ['x2', 'combo max'], ['9', 'semaines jouées']]
+  .map(([v, l]) => '<div class="coin"><b>' + v + '</b><span>' + l + '</span></div>').join('');
+
+/* carte */
+const tot = [0, 0, 0, 0, 0], cnt = [0, 0, 0, 0, 0], days = [];
+let html = '<div></div>' + ['Lun', 'Mar', 'Mer', 'Jeu', 'Ven'].map(d => '<div class="dh">' + d + '</div>').join('') + '<div class="dh"><i class="ti ti-sword" aria-label="points"></i></div>';
+let monday = new Date(2026, 9, 5), wi = 0, delay = 0;
+MONTHS.forEach(([name, rows]) => {
+  for (let r = 0; r < rows; r++) {
+    if (r === 0) html += '<div class="mo" style="grid-row:span ' + rows + '">' + name + '</div>';
+    const isBreak = iso(monday) === BREAK_WEEK;
+    let n = 0;
+    if (isBreak) html += '<div class="slot v"><i class="ti ti-pumpkin-scary" aria-hidden="true"></i> Vacances de la Toussaint <i class="ti ti-pumpkin-scary" aria-hidden="true"></i></div>';
+    for (let i = 0; i < 5 && !isBreak; i++) {
+      const d = new Date(monday); d.setDate(monday.getDate() + i);
+      const s = iso(d);
+      if (s > END) { html += '<div class="slot e"></div>'; continue; }
+      if (s === HOLIDAY) { html += '<div class="slot f" title="11 novembre"><i class="ti ti-flag" aria-hidden="true"></i>Férié</div>'; continue; }
+      const b = BLOCKS.includes(s);
+      tot[i]++; if (b) { cnt[i]++; n++; }
+      days.push({ wd: i, w: wi, b });
+      html += b
+        ? '<div class="slot b" style="animation-delay:' + (delay++ * 60) + 'ms" title="Bloqué le ' + d.getDate() + '"><i class="ti ti-barrier-block" aria-label="bloqué le ' + d.getDate() + '"></i></div>'
+        : '<div class="slot">' + d.getDate() + '</div>';
+    }
+    html += '<div class="pts' + (n ? '' : ' z') + '">' + (isBreak ? 'zz' : n) + '</div>';
+    if (!isBreak) wi++;
+    monday.setDate(monday.getDate() + 7);
+  }
+});
+html += '<div class="sc lab">Score</div>';
+for (let i = 0; i < 5; i++) {
+  const p = Math.round(cnt[i] / tot[i] * 100);
+  html += '<div class="sc"><b class="' + (cnt[i] ? '' : 'ok') + '">' + cnt[i] + '/' + tot[i] + '</b><div class="hp"><i style="width:' + p + '%"></i></div>' + (QUALIF[i] ? '<em class="q' + i + '">' + QUALIF[i] + '</em>' : '') + '</div>';
+}
+html += '<div class="sc"></div>';
+$('map').innerHTML = html;
+
+/* succès et quêtes */
+$('achN').textContent = ACH.length;
+$('ach').innerHTML = ACH.map(a =>
+  '<article class="card"><div class="medal" style="background:' + a[1] + '"><i class="ti ' + a[0] + '" aria-hidden="true"></i></div><div>' +
+  '<h3>' + a[2] + '</h3><p>' + a[3] + '</p><p class="got"><i class="ti ti-circle-check" aria-hidden="true"></i> ' + a[4] + '</p></div></article>').join('');
+$('qstN').textContent = QST.length;
+$('qst').innerHTML = QST.map(q =>
+  '<article class="card q"><div class="medal"><i class="ti ti-lock" aria-hidden="true"></i></div><div style="flex:1">' +
+  '<h3>' + q[0] + '</h3><p>' + q[1] + '</p><div class="xp"><div><i style="width:' + q[3] + '%"></i></div><span>' + q[2] + '</span></div></div></article>').join('');
+
+/* quêtes légendaires */
+const LEG = [
+  ['ti-trending-up', 'Le 10 améliorable', '10/20 par défaut à tous les examens… mais on peut faire mieux si on les passe.', 'rumeur tenace'],
+  ['ti-trending-down', 'Le 20 dégradable', '20/20 par défaut à tous les examens… mais on peut faire moins bien si on les passe.', 'vu en rêve'],
+  ['ti-pencil-off', 'La Grande Dispense', 'Un semestre entier sans le moindre examen. La quête ultime, que nul n\'a jamais accomplie.', 'simples murmures'],
+  ['ti-tools-kitchen-2', 'Le banquet éternel', 'Une pause méridienne qui s\'étire jusqu\'au goûter.', 'utopie'],
+  ['ti-infinity', 'L\'ouroboros du rattrapage', 'Un rattrapage pour rattraper le rattrapage… et ainsi de suite, pour l\'éternité.', 'déjà vu ?'],
+  ['ti-temperature', 'La maîtrise des éléments', 'Le chauffage en hiver, la clim en été. Et les deux qui fonctionnent.', 'vu en rêve'],
+  ['ti-armchair', 'Le rythme du sage', 'Des apprentissages ni le lundi ni le vendredi, jamais avant 10 h ni après 16 h, avec deux heures pour déjeuner.', 'utopie']
+];
+$('legN').textContent = LEG.length;
+$('leg').innerHTML = LEG.map(l =>
+  '<article class="card leg"><div class="medal"><i class="ti ' + l[0] + '" aria-hidden="true"></i></div><div>' +
+  '<h3>' + l[1] + '</h3><p>' + l[2] + '</p><p class="rumor"><i class="ti ti-sparkles" aria-hidden="true"></i> ' + l[3].charAt(0).toUpperCase() + l[3].slice(1) + '</p></div></article>').join('');
+
+/* grimoire + oracle */
+const LAST = wi - 1;
+const LABELS = ['Lun 14', 'Mar 15', 'Mer 16', 'Jeu 17', 'Ven 18'];
+const NAMES = ['lundi', 'mardi', 'mercredi', 'jeudi', 'vendredi'];
+const pct = x => Math.round(x * 100) + '\u202f%';
+const WAIT = 'L\'oracle attend qu\'on l\'interroge…';
+const still = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+let P = [];
+
+function renderDeck() {
+  $('pred').innerHTML = P.map((p, i) =>
+    '<div class="tcard" id="p' + i + '"><div class="inner">' +
+    '<div class="face back"><span class="d">' + LABELS[i] + '</span><i class="ti ti-crystal-ball" aria-hidden="true"></i><b>' + pct(p) + '</b></div>' +
+    '<div class="face front" aria-hidden="true"></div></div></div>').join('');
+}
+function calc(lambda) {
+  P = [0, 1, 2, 3, 4].map(j => {
+    let a = 0, b = 0;
+    days.filter(x => x.wd === j).forEach(x => { const w = Math.pow(lambda, LAST - x.w); b += w; if (x.b) a += w; });
+    return (a + 1) / (b + 2);
+  });
+  renderDeck();
+  $('exp').textContent = P.reduce((s, p) => s + p, 0).toFixed(1).replace('.', ',');
+  $('one').textContent = pct(1 - P.reduce((s, p) => s * (1 - p), 1));
+  $('res').textContent = WAIT; $('res').classList.remove('done');
+}
+const lam = $('lam');
+const mood = l => l >= 0.95 ? 'n\'oublie rien' : l >= 0.8 ? 'bonne mémoire' : l >= 0.65 ? 'mémoire courte' : 'ne retient que les dernières semaines';
+function setLam() { const l = +lam.value; $('lamo').textContent = l.toFixed(2).replace('.', ','); $('lamt').textContent = mood(l); calc(l); }
+lam.addEventListener('input', setLam);
+setLam();
+
+let busy = false;
+$('cta').addEventListener('click', e => {
+  e.preventDefault();
+  $('oracle').scrollIntoView({ behavior: still() ? 'auto' : 'smooth', block: 'start' });
+  setTimeout(roll, still() ? 0 : 700);
+});
+$('roll').addEventListener('click', () => roll());
+
+function reveal() {
+  const r = P.map(p => Math.random() < p);
+  r.forEach((x, i) => {
+    const f = document.querySelector('#p' + i + ' .front');
+    f.className = 'face front' + (x ? ' hit' : '');
+    f.removeAttribute('aria-hidden');
+    f.innerHTML = '<span class="d">' + LABELS[i] + '</span><i class="ti ' + (x ? 'ti-barrier-block' : 'ti-book') + '" aria-hidden="true"></i><b>' + (x ? 'Bloqué' : 'Cours') + '</b>';
+    $('p' + i).classList.add('flip');
+  });
+  const hits = NAMES.filter((_, i) => r[i]);
+  setTimeout(() => {
+    $('res').textContent = hits.length
+      ? 'Verdict : ' + hits.length + ' blocage' + (hits.length > 1 ? 's' : '') + ' (' + hits.join(', ') + ')'
+      : 'Verdict : semaine paisible, aucun blocage';
+    $('res').classList.add('done');
+    busy = false; $('roll').disabled = false;
+    openPop(r);
+  }, still() ? 0 : 1100);
+}
+const SHORT = ['Lun', 'Mar', 'Mer', 'Jeu', 'Ven'];
+let lastFocus = null;
+function openPop(r) {
+  const hits = NAMES.filter((_, i) => r[i]);
+  const n = hits.length;
+  $('pop').classList.toggle('calm', n === 0);
+  $('popT').textContent = n ? n + (n > 1 ? ' assauts prévus !' : ' assaut prévu !') : 'Semaine paisible';
+  $('popD').innerHTML = r.map((x, i) => '<span class="' + (x ? 'hit' : '') + '"><i class="ti ' + (x ? 'ti-barrier-block' : 'ti-book') + '" aria-hidden="true"></i>' + SHORT[i] + '</span>').join('');
+  const cap = w => w.charAt(0).toUpperCase() + w.slice(1);
+  const list = cap(n > 1 ? hits.slice(0, -1).join(', ') + ' et ' + hits[n - 1] : n ? hits[0] : '');
+  $('popM').textContent = n
+    ? list + (n > 1 ? ' tomberont' : ' tombera') + ' sous le Blocus.'
+    : 'Aucune barricade en vue… pour l\'instant.';
+  lastFocus = document.activeElement;
+  $('pop').hidden = false;
+  $('popClose').focus();
+}
+function closePop() {
+  $('pop').hidden = true;
+  if (lastFocus && lastFocus.focus) lastFocus.focus();
+}
+$('popClose').addEventListener('click', closePop);
+$('popAgain').addEventListener('click', () => { closePop(); roll(); });
+$('pop').addEventListener('click', e => { if (e.target === $('pop')) closePop(); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('pop').hidden) closePop(); });
+function roll() {
+  if (busy) return; busy = true; $('roll').disabled = true;
+  const shown = document.querySelector('.tcard.flip');
+  $('res').textContent = 'L\'oracle consulte les astres…'; $('res').classList.remove('done');
+  if (shown) {
+    document.querySelectorAll('.tcard').forEach(c => c.classList.remove('flip'));
+    setTimeout(reveal, still() ? 0 : 1100);
+  } else reveal();
+}
+}

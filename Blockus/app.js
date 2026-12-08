@@ -139,7 +139,7 @@ function reveal() {
     const f = document.querySelector('#p' + i + ' .front');
     f.className = 'face front' + (x ? ' hit' : '');
     f.removeAttribute('aria-hidden');
-    f.innerHTML = '<span class="d">' + LABELS[i] + '</span><i class="ti ' + (x ? 'ti-barrier-block' : 'ti-book') + '" aria-hidden="true"></i><b>' + (x ? 'Bloqué' : 'Cours') + '</b>';
+    f.innerHTML = '<span class="d">' + LABELS[i] + '</span><i class="ti ' + (x ? 'ti-barrier-block' : 'ti-lock-open') + '" aria-hidden="true"></i><b>' + (x ? 'Bloqué' : 'Libre') + '</b>';
     $('p' + i).classList.add('flip');
   });
   const hits = NAMES.filter((_, i) => r[i]);
@@ -159,7 +159,7 @@ function openPop(r) {
   const n = hits.length;
   $('pop').classList.toggle('calm', n === 0);
   $('popT').textContent = n ? n + (n > 1 ? ' assauts prévus !' : ' assaut prévu !') : 'Semaine paisible';
-  $('popD').innerHTML = r.map((x, i) => '<span class="' + (x ? 'hit' : '') + '"><i class="ti ' + (x ? 'ti-barrier-block' : 'ti-book') + '" aria-hidden="true"></i>' + SHORT[i] + '</span>').join('');
+  $('popD').innerHTML = r.map((x, i) => '<span class="' + (x ? 'hit' : '') + '"><i class="ti ' + (x ? 'ti-barrier-block' : 'ti-lock-open') + '" aria-hidden="true"></i>' + SHORT[i] + '</span>').join('');
   const cap = w => w.charAt(0).toUpperCase() + w.slice(1);
   const list = cap(n > 1 ? hits.slice(0, -1).join(', ') + ' et ' + hits[n - 1] : n ? hits[0] : '');
   $('popM').textContent = n

@@ -38,7 +38,7 @@ MONTHS.forEach(([name, rows]) => {
     if (r === 0) html += '<div class="mo" style="grid-row:span ' + rows + '">' + name + '</div>';
     const isBreak = iso(monday) === BREAK_WEEK;
     let n = 0;
-    if (isBreak) html += '<div class="slot v"><i class="ti ti-pumpkin-scary" aria-hidden="true"></i> Vacances de la Toussaint <i class="ti ti-pumpkin-scary" aria-hidden="true"></i></div>';
+    if (isBreak) html += '<div class="slot v"><i class="ti ti-pumpkin-scary" aria-hidden="true"></i> Fête des Morts <i class="ti ti-pumpkin-scary" aria-hidden="true"></i></div>';
     for (let i = 0; i < 5 && !isBreak; i++) {
       const d = new Date(monday); d.setDate(monday.getDate() + i);
       const s = iso(d);
@@ -94,23 +94,24 @@ $('qst').innerHTML = QST.map(q =>
 
 /* le crieur de Renaudel : journal de siège (ajouter les nouvelles entrées ici) */
 const NEWS = [
-  ['2026-10-06', '6 oct.', 'À l\'aube, les premières barricades se dressent devant la forteresse de verre. Le Blocus est né.', ['Coup d\'envoi']],
-  ['2026-10-08', '8 oct.', 'Deux jours plus tard, le jeudi tombe à son tour. Les légions prennent leurs habitudes.', ['La règle des deux']],
-  ['2026-10-20', '19-20 oct.', 'Lundi et mardi assiégés coup sur coup, juste avant la trêve de la Fête des Morts.', ['Double barricade']],
-  ['2026-11-03', '3 nov.', 'Les citrouilles à peine rangées, le Blocus reprend dès le premier mardi.', ['Pas de répit']],
-  ['2026-11-12', '12 nov.', 'Après un mois d\'absence, le jeudi est de nouveau assiégé.', ['Le retour du Jedi']],
-  ['2026-11-17', '17 nov.', 'Sixième mardi d\'affilée : la malédiction de l\'entrave s\'installe pour de bon.', ['La série maudite']],
-  ['2026-11-20', '20 nov.', 'Premier vendredi assiégé. Nul ne l\'avait vu venir.', []],
-  ['2026-12-08', '8 déc.', 'Le mardi frappe pour la huitième fois, et pas une semaine de cours n\'a été épargnée.', ['Le fléau du mardi', 'Increvable']],
-  ['2026-12-09', '9 déc.', 'L\'aura se dissipe : le mercredi tombe à son tour. Plus aucun jour ne résiste aux légions de Barricadia.', ['Le sanctuaire du mercredi', 'Grand chelem']]
+  ['2026-10-06', '6 oct.', 'À l\'aube de ce premier mardi, les gardes de Renaudel découvrent un rempart de poubelles et de barrières dressé devant la forteresse de verre. Le soir venu, tout a disparu, comme si rien ne s\'était passé. Personne ne le sait encore, mais le Blocus vient de naître.', ['Coup d\'envoi']],
+  ['2026-10-08', '8 oct.', 'Deux jours plus tard, les barricades reparaissent, et le jeudi tombe à son tour. Ce qui passait pour un coup d\'éclat devient une habitude : les légions de Barricadia ont trouvé leur rythme, deux assauts par semaine.', ['La règle des deux']],
+  ['2026-10-20', '19-20 oct.', 'Le lundi 19, les grilles restent closes. Le lendemain, rebelote : pour la première fois, Barricadia frappe deux jours d\'affilée. Les Renaudeliens partent pour la trêve de la Fête des Morts sans savoir s\'ils retrouveront leur forteresse au retour.', ['Double barricade']],
+  ['2026-11-03', '3 nov.', 'Sitôt les chrysanthèmes fanés, le Blocus reprend, dès le premier mardi. Ceux qui espéraient que la trêve aurait calmé les esprits en sont pour leurs frais : Barricadia n\'a rien oublié.', ['Pas de répit']],
+  ['2026-11-12', '12 nov.', 'Le jeudi se croyait tiré d\'affaire, épargné depuis près d\'un mois. Au lendemain du 11 novembre, les barricades refont pourtant surface devant les portes. Les anciens l\'avaient prédit : un jeudi n\'est jamais vraiment à l\'abri.', ['Le retour du Jedi']],
+  ['2026-11-17', '17 nov.', 'Sixième mardi d\'affilée sous le Blocus. Dans les tavernes, on ne parle plus de hasard : la malédiction de l\'entrave s\'est abattue sur ce jour, et les marchands ne prennent même plus la peine de prévoir des livraisons.', ['La série maudite']],
+  ['2026-11-20', '20 nov.', 'Le vendredi se pensait à l\'abri, si près du repos dominical. Mais au petit matin, les remparts sont là, plus hauts que jamais. Premier vendredi assiégé : nul ne l\'avait vu venir, et le week-end commence avec une journée d\'avance.', []],
+  ['2026-12-08', '8 déc.', 'Le mardi tombe pour la huitième fois. Les scribes ouvrent le registre : depuis le début du siège, pas une seule semaine de cours n\'a échappé aux légions. Barricadia ne se contente plus de frapper, elle s\'est installée.', ['Le fléau du mardi', 'Increvable']],
+  ['2026-12-09', '9 déc.', 'Au lendemain du huitième mardi, l\'impensable se produit : l\'aura qui protégeait le mercredi se dissipe, et les barricades se dressent pour la première fois au milieu de la semaine. Le dernier sanctuaire est tombé. Aucun jour ne résiste plus aux légions de Barricadia.', ['Le sanctuaire du mercredi', 'Grand chelem']]
 ];
 {
   const sorted = NEWS.slice().sort((a, b) => b[0].localeCompare(a[0]));
   const item = (n, i) => {
-    const [, label, text, done] = n;
+    const [isoDate, label, text, done] = n;
     const parts = label.split(' ');
-    return '<li class="news' + (i === 0 ? ' latest' : '') + '"><span class="seal" aria-hidden="true"><b>' + parts[0] + '</b>' + (parts[1] || '') + '</span>' +
-      '<div class="ncard">' + (i === 0 ? '<span class="tag">Dernière nouvelle</span>' : '') + '<p class="ndate">' + label + '</p><p class="ntext">' + text + '</p>' +
+    const dayNum = String(+isoDate.slice(8, 10));
+    return '<li class="news' + (i === 0 ? ' latest' : '') + '"><span class="seal" aria-hidden="true"><b>' + dayNum + '</b>' + (parts[parts.length - 1] || '') + '</span>' +
+      '<div class="ncard">' + (i === 0 ? '<span class="tag">Dernière nouvelle</span>' : '') + '<p class="ntext">' + text + '</p>' +
       (done.length ? '<ul class="unl">' + done.map(d => '<li><i class="ti ti-trophy" aria-hidden="true"></i> ' + d + '</li>').join('') + '</ul>' : '') + '</div></li>';
   };
   $('news').innerHTML = sorted.slice(0, 4).map(item).join('');

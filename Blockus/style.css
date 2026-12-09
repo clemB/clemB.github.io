@@ -71,7 +71,7 @@ h1 .post{display:block;font-size:clamp(20px,2.4vw,30px);line-height:1.1;color:va
 .pts.z{color:var(--soft)}
 .sc{margin-top:8px;padding:10px 4px;border-top:4px dotted var(--wood2);text-align:center;display:flex;flex-direction:column;gap:5px;align-items:center}
 .sc b{font:22px "Lilita One",sans-serif;color:var(--red)}.sc b.ok{color:var(--green)}
-.sc em{font-style:normal;font-weight:800;font-size:13px;color:#fff;background:var(--red);padding:1px 8px;border-radius:999px;white-space:nowrap}.sc em.q2{background:var(--green)}
+.sc em{font-style:normal;font-weight:800;font-size:13px;color:#fff;background:var(--red);padding:1px 8px;border-radius:999px;white-space:nowrap}.sc em.q2{background:#7a2f8f}
 .hp{width:100%;height:10px;border-radius:6px;background:var(--slotin);border:2px solid var(--wood);overflow:hidden}.hp i{display:block;height:100%;background:var(--red)}
 .sc.lab{justify-content:center;font:16px "Lilita One",sans-serif;color:var(--lab)}
 @media(max-width:600px){.map{grid-template-columns:34px repeat(5,minmax(0,1fr)) 26px;gap:4px}.slot{height:40px}.mo{font-size:14px}.sc em{font-size:11px;padding:1px 4px;white-space:normal}.sc b{font-size:17px}.pts{font-size:16px}}
@@ -217,3 +217,28 @@ sub,sup{font-size:13px}
 }
 .ribbon{z-index:2}
 @media(max-width:600px){.ribbon{white-space:normal;text-align:center;width:max-content;max-width:calc(100% - 24px);line-height:1.15}}
+
+/* le crieur de Renaudel */
+.news-band{padding-top:56px}
+.crier{max-width:980px;margin:0 auto}
+.feed{list-style:none;margin:0;padding:0;position:relative}
+.feed::before{content:"";position:absolute;left:31px;top:8px;bottom:8px;border-left:4px dotted var(--wood2)}
+.news{position:relative;display:grid;grid-template-columns:66px minmax(0,1fr);gap:14px;padding:0 0 16px}
+.seal{position:relative;z-index:1;width:64px;height:64px;border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;background:radial-gradient(circle at 35% 30%,#e0634c,#a8301e 70%);color:#fff;font-weight:800;font-size:12px;line-height:1;border:3px solid #7d2214;box-shadow:0 3px 0 var(--wood),inset 0 0 0 3px rgba(255,255,255,.18)}
+.seal b{font:22px/1 "Lilita One",sans-serif;margin-bottom:2px}
+.news:not(.latest) .seal{filter:saturate(.75) brightness(.92)}
+.ncard{background:var(--parch2);border:3px solid var(--wood2);border-radius:14px;padding:12px 14px}
+.latest .ncard{background:var(--parch);border-color:var(--wood);box-shadow:0 4px 0 var(--wood)}
+.tag{display:inline-block;margin-bottom:4px;font:800 12px Nunito,sans-serif;color:#fff;background:var(--red);border-radius:999px;padding:1px 10px}
+.ndate{margin:0;font:17px "Lilita One",sans-serif;color:var(--lab)}
+.ntext{margin:2px 0 0;font-size:16px;line-height:1.55}
+.unl{list-style:none;display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 0;padding:0}
+.unl li{font:800 13px Nunito,sans-serif;background:var(--gold);color:#3a2414;border:2px solid var(--wood);border-radius:999px;padding:2px 10px}
+.unl .ti{vertical-align:-2px}
+.arch{margin-top:4px}
+.arch summary{cursor:pointer;min-height:44px;display:flex;align-items:center;justify-content:center;gap:6px;font:800 15px Nunito,sans-serif;color:var(--lab);list-style:none}
+.arch summary::-webkit-details-marker{display:none}
+.arch summary::before{content:"+";display:inline-grid;place-items:center;width:22px;height:22px;border-radius:6px;background:var(--wood2);color:#fff6df}
+.arch[open] summary::before{content:"−"}
+.arch .feed{margin-top:10px}
+@media(max-width:600px){.news{grid-template-columns:48px minmax(0,1fr);gap:10px}.seal{width:48px;height:48px;font-size:10px}.seal b{font-size:17px}.feed::before{left:23px}.ntext{font-size:15px}}

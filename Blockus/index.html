@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Block'us</title>
-<meta name="claude:search" content="Block'us, Chronicles of Barricadia, est un petit site ludique qui transforme le calendrier des jours de blocage d'un IUT à l'automne 2026 en jeu de rôle fantasy. On y voit un registre du siège semaine par semaine, les scores de chaque jour, des succès débloqués, un journal de quêtes et un oracle avec sa formule qui simule les blocages de la semaine suivante, accessible dès l'accueil. Style parchemin, bois et dorures, façon MMORPG cartoon.">
+<meta name="claude:search" content="Block'us, Chronicles of Barricadia, est un petit site ludique qui transforme le calendrier des jours de blocage d'un IUT à l'automne 2026 en jeu de rôle fantasy. On y voit un registre du siège semaine par semaine, les scores de chaque jour, des succès débloqués, un journal de quêtes un journal des faits marquants et un oracle avec sa formule qui simule les blocages de la semaine suivante, accessible dès l'accueil. Style parchemin, bois et dorures, façon MMORPG cartoon.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@400;700;800&display=swap" rel="stylesheet">
@@ -18,7 +18,7 @@
   <div class="hero-in">
     <p class="season">Saison 1 · automne 2026</p>
     <h1><i class="ti ti-barrier-block" aria-hidden="true"></i> Block'us<span class="post">Chronicles of Barricadia</span></h1>
-    <p class="lede">Neuf semaines d'assauts, quatorze barricades et un mardi maudit. Quand frapperont les légions de Barricadia ?</p>
+    <p class="lede"><span id="nWeeks">Neuf</span> semaines d'assauts, <span id="nBlocksW">quinze</span> barricades et un mardi maudit. Quand frapperont les légions de Barricadia ?</p>
     <a class="btn big cta" href="#oracle" id="cta"><i class="ti ti-crystal-ball" aria-hidden="true"></i> Prédire les prochains assauts</a>
     <div class="hud" id="hud"></div>
   </div>
@@ -37,6 +37,17 @@
       </div>
     </article>
   </section>
+  <section class="band news-band">
+    <div class="panel crier">
+      <h2 class="ribbon">Le crieur de Renaudel</h2>
+      <ol class="feed" id="news"></ol>
+      <details class="arch">
+        <summary>Consulter les archives (<span id="archN"></span>)</summary>
+        <ol class="feed" id="newsOld"></ol>
+      </details>
+    </div>
+  </section>
+
   <section class="band">
     <div class="panel">
       <h2 class="ribbon">Le registre du siège<a href="#note1" aria-label="voir la note">*</a></h2>
@@ -102,7 +113,7 @@
 </main>
 
 <footer class="foot">Block'us · Chronicles of Barricadia · données : relevé des jours de blocage de l'IUT, automne 2026.
-  <p id="note1">* Du lundi 5 octobre au mardi 8 décembre 2026. Vacances et 11 novembre exclus des calculs : 14 jours bloqués sur 41 jours de cours.</p>
+  <p id="note1">* Du lundi 5 octobre au <span id="endTxt">mercredi 9 décembre 2026</span>. Vacances et 11 novembre exclus des calculs : <span id="nB">15</span> jours bloqués sur <span id="nD">42</span> jours de cours.</p>
   <p id="note2">** Tirage simulé à partir de la formule. Les vraies décisions se prennent en AG… normalement !</p>
   <p class="craft">Crafted with <i class="ti ti-heart" aria-label="amour"></i> by clemB, with Claude.</p>
 </footer>

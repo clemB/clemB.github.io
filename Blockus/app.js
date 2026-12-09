@@ -1,37 +1,33 @@
 {
-const BLOCKS = ['2026-10-06','2026-10-08','2026-10-13','2026-10-15','2026-10-19','2026-10-20','2026-11-03','2026-11-10','2026-11-12','2026-11-17','2026-11-20','2026-11-26','2026-12-01','2026-12-08'];
-const HOLIDAY = '2026-11-11', BREAK_WEEK = '2026-10-26', END = '2026-12-08';
+const BLOCKS = ['2026-10-06','2026-10-08','2026-10-13','2026-10-15','2026-10-19','2026-10-20','2026-11-03','2026-11-10','2026-11-12','2026-11-17','2026-11-20','2026-11-26','2026-12-01','2026-12-08','2026-12-09'];
+const HOLIDAY = '2026-11-11', BREAK_WEEK = '2026-10-26', END = '2026-12-09';
 const MONTHS = [['Octobre', 4], ['Novembre', 4], ['Décembre', 2]];
-const QUALIF = ['', 'Jour maudit', 'Jour béni', '', ''];
+const QUALIF = ['', 'Jour maudit', 'Jour déchu', '', ''];
 
 const ACH = [
+  ['ti-building-church', '#7a2f8f', 'Le sanctuaire du mercredi', 'Bloquer un mercredi', '9 déc.'],
+  ['ti-crown', '#b8860b', 'Grand chelem', 'Bloquer au moins une fois chaque jour de la semaine, sur toute la saison', '5 jours sur 5'],
   ['ti-skull', '#c0392b', 'Le fléau du mardi', 'Bloquer presque tous les mardis', '8 mardis sur 9'],
   ['ti-repeat', '#a0522d', 'La série maudite', 'Enchaîner les mardis bloqués', '6 d\'affilée'],
   ['ti-arrow-back-up', '#2f6fb3', 'Le retour du Jedi', 'Rebloquer un jeudi après une longue absence', '12 nov.'],
-  ['ti-swords', '#8e2b2b', 'La règle des deux', '2 blocages dans une même semaine', '5 fois'],
-  ['ti-bolt', '#d9822b', 'Double barricade', 'Bloquer 2 jours d\'affilée', '19 et 20 oct.'],
+  ['ti-swords', '#8e2b2b', 'La règle des deux', '2 blocages dans une même semaine', '6 fois'],
+  ['ti-bolt', '#d9822b', 'Double barricade', 'Bloquer 2 jours d\'affilée', '2 fois'],
   ['ti-run', '#3f8a3a', 'Pas de répit', 'Bloquer dès la semaine de rentrée', '3 nov.'],
   ['ti-flame', '#b03a6a', 'Increvable', 'Toucher chaque semaine de cours', '9 semaines sur 9'],
   ['ti-player-play', '#6a4fb3', 'Coup d\'envoi', 'Lancer le mouvement', '6 oct.']
 ];
 const QST = [
-  ['Le sanctuaire du mercredi', 'Bloquer un mercredi', '0/1', 0],
   ['Le Grinch', 'Bloquer la dernière semaine avant Noël', '0/1', 0],
   ['Jamais deux sans trois', '3 blocages dans une même semaine', '2/3', 67],
   ['Triple barricade', 'Bloquer 3 jours d\'affilée', '2/3', 67],
   ['Semaine noire', 'Bloquer les 5 jours d\'une même semaine.', '2/5', 40],
-  ['Grand chelem', 'Bloquer au moins une fois chaque jour de la semaine, sur toute la saison.', '4/5', 80],
   ['Le collectionneur', '10 mardis bloqués', '8/10', 80],
-  ['Le cap des 20', 'Atteindre 20 blocages', '14/20', 70],
-  ['Majorité absolue', 'Assiéger plus de la moitié des jours', '34 %', 68]
+  ['Le cap des 20', 'Atteindre 20 blocages', '15/20', 75],
+  ['Majorité absolue', 'Assiéger plus de la moitié des jours', '36 %', 72]
 ];
 
 const iso = d => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
 const $ = id => document.getElementById(id);
-
-/* HUD */
-$('hud').innerHTML = [['14', 'jours bloqués'], ['34 %', 'des jours assiégés'], ['x2', 'combo max'], ['9', 'semaines jouées']]
-  .map(([v, l]) => '<div class="coin"><b>' + v + '</b><span>' + l + '</span></div>').join('');
 
 /* carte */
 const tot = [0, 0, 0, 0, 0], cnt = [0, 0, 0, 0, 0], days = [];
@@ -68,6 +64,24 @@ for (let i = 0; i < 5; i++) {
 html += '<div class="sc"></div>';
 $('map').innerHTML = html;
 
+/* compteurs calculés à partir des données */
+const nBlocked = days.filter(x => x.b).length, nDays = days.length;
+let combo = 1, run = 1;
+for (let k = 1; k < BLOCKS.length; k++) {
+  const gap = (new Date(BLOCKS[k] + 'T12:00') - new Date(BLOCKS[k - 1] + 'T12:00')) / 864e5;
+  run = gap === 1 ? run + 1 : 1; combo = Math.max(combo, run);
+}
+const pctDays = Math.round(nBlocked / nDays * 100);
+$('hud').innerHTML = [[nBlocked, 'jours bloqués'], [pctDays + ' %', 'des jours assiégés'], ['x' + combo, 'combo max'], [wi, 'semaines jouées']]
+  .map(([v, l]) => '<div class="coin"><b>' + v + '</b><span>' + l + '</span></div>').join('');
+const WORDS = ['zéro','une','deux','trois','quatre','cinq','six','sept','huit','neuf','dix','onze','douze','treize','quatorze','quinze','seize','dix-sept','dix-huit','dix-neuf','vingt','vingt et une','vingt-deux','vingt-trois','vingt-quatre','vingt-cinq','vingt-six','vingt-sept','vingt-huit','vingt-neuf','trente'];
+const word = n => WORDS[n] || String(n);
+const cap = w => w.charAt(0).toUpperCase() + w.slice(1);
+$('nWeeks').textContent = cap(word(wi));
+$('nBlocksW').textContent = word(nBlocked);
+$('nB').textContent = nBlocked; $('nD').textContent = nDays;
+$('endTxt').textContent = new Date(END + 'T12:00').toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+
 /* succès et quêtes */
 $('achN').textContent = ACH.length;
 $('ach').innerHTML = ACH.map(a =>
@@ -77,6 +91,32 @@ $('qstN').textContent = QST.length;
 $('qst').innerHTML = QST.map(q =>
   '<article class="card q"><div class="medal"><i class="ti ti-lock" aria-hidden="true"></i></div><div style="flex:1">' +
   '<h3>' + q[0] + '</h3><p>' + q[1] + '</p><div class="xp"><div><i style="width:' + q[3] + '%"></i></div><span>' + q[2] + '</span></div></div></article>').join('');
+
+/* le crieur de Renaudel : journal de siège (ajouter les nouvelles entrées ici) */
+const NEWS = [
+  ['2026-10-06', '6 oct.', 'À l\'aube, les premières barricades se dressent devant la forteresse de verre. Le Blocus est né.', ['Coup d\'envoi']],
+  ['2026-10-08', '8 oct.', 'Deux jours plus tard, le jeudi tombe à son tour. Les légions prennent leurs habitudes.', ['La règle des deux']],
+  ['2026-10-20', '19-20 oct.', 'Lundi et mardi assiégés coup sur coup, juste avant la trêve de la Fête des Morts.', ['Double barricade']],
+  ['2026-11-03', '3 nov.', 'Les citrouilles à peine rangées, le Blocus reprend dès le premier mardi.', ['Pas de répit']],
+  ['2026-11-12', '12 nov.', 'Après un mois d\'absence, le jeudi est de nouveau assiégé.', ['Le retour du Jedi']],
+  ['2026-11-17', '17 nov.', 'Sixième mardi d\'affilée : la malédiction de l\'entrave s\'installe pour de bon.', ['La série maudite']],
+  ['2026-11-20', '20 nov.', 'Premier vendredi assiégé. Nul ne l\'avait vu venir.', []],
+  ['2026-12-08', '8 déc.', 'Le mardi frappe pour la huitième fois, et pas une semaine de cours n\'a été épargnée.', ['Le fléau du mardi', 'Increvable']],
+  ['2026-12-09', '9 déc.', 'L\'aura se dissipe : le mercredi tombe à son tour. Plus aucun jour ne résiste aux légions de Barricadia.', ['Le sanctuaire du mercredi', 'Grand chelem']]
+];
+{
+  const sorted = NEWS.slice().sort((a, b) => b[0].localeCompare(a[0]));
+  const item = (n, i) => {
+    const [, label, text, done] = n;
+    const parts = label.split(' ');
+    return '<li class="news' + (i === 0 ? ' latest' : '') + '"><span class="seal" aria-hidden="true"><b>' + parts[0] + '</b>' + (parts[1] || '') + '</span>' +
+      '<div class="ncard">' + (i === 0 ? '<span class="tag">Dernière nouvelle</span>' : '') + '<p class="ndate">' + label + '</p><p class="ntext">' + text + '</p>' +
+      (done.length ? '<ul class="unl">' + done.map(d => '<li><i class="ti ti-trophy" aria-hidden="true"></i> ' + d + '</li>').join('') + '</ul>' : '') + '</div></li>';
+  };
+  $('news').innerHTML = sorted.slice(0, 4).map(item).join('');
+  $('newsOld').innerHTML = sorted.slice(4).map((n, i) => item(n, i + 4)).join('');
+  $('archN').textContent = sorted.length - 4;
+}
 
 /* quêtes légendaires */
 const LEG = [

@@ -1,6 +1,6 @@
 {
 const BLOCKS = ['2026-10-06','2026-10-08','2026-10-13','2026-10-15','2026-10-19','2026-10-20','2026-11-03','2026-11-10','2026-11-12','2026-11-17','2026-11-20','2026-11-26','2026-12-01','2026-12-08','2026-12-09'];
-const HOLIDAY = '2026-11-11', BREAK_WEEK = '2026-10-26', END = '2026-12-09';
+const HOLIDAY = '2026-11-11', BREAK_WEEK = '2026-10-26', END = '2026-12-10';
 const MONTHS = [['Octobre', 4], ['Novembre', 4], ['Décembre', 2]];
 const QUALIF = ['', 'Jour maudit', 'Jour déchu', '', ''];
 
@@ -23,7 +23,7 @@ const QST = [
   ['Semaine noire', 'Bloquer les 5 jours d\'une même semaine.', '2/5', 40],
   ['Le collectionneur', '10 mardis bloqués', '8/10', 80],
   ['Le cap des 20', 'Atteindre 20 blocages', '15/20', 75],
-  ['Majorité absolue', 'Assiéger plus de la moitié des jours', '36 %', 72]
+  ['Majorité absolue', 'Assiéger plus de la moitié des jours', '35 %', 70]
 ];
 
 const iso = d => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');

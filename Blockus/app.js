@@ -237,4 +237,45 @@ function roll() {
     setTimeout(reveal, still() ? 0 : 1100);
   } else reveal();
 }
+
+/* skin de Noël (fête du Solstice) : actif par défaut entre SOLSTICE_FROM et SOLSTICE_TO, activable à tout moment avec le bouton */
+{
+  const KEY = 'blockus-solstice';
+  const SOLSTICE_FROM = '2026-12-14', SOLSTICE_TO = '2026-12-20';
+  const today = iso(new Date());
+  const seasonal = today >= SOLSTICE_FROM && today <= SOLSTICE_TO;
+  let saved = null;
+  try { saved = localStorage.getItem(KEY); } catch (e) {}
+  const flakes = $('snow');
+  for (let k = 0; k < 40; k++) {
+    const f = document.createElement('span');
+    f.className = 'flake';
+    f.textContent = k % 3 ? '•' : '❄';
+    f.style.left = (Math.random() * 100) + '%';
+    f.style.fontSize = (8 + Math.random() * 14) + 'px';
+    f.style.animationDuration = (7 + Math.random() * 9) + 's';
+    f.style.animationDelay = (-Math.random() * 16) + 's';
+    f.style.setProperty('--dx', (Math.random() * 80 - 40) + 'px');
+    f.style.opacity = (0.5 + Math.random() * 0.5).toFixed(2);
+    flakes.appendChild(f);
+  }
+  const SEASON = $('season').textContent;
+  const scene = document.querySelector('.scene');
+  const IMG = { day: scene.getAttribute('src'), noel: 'hero-noel.jpg' };
+  const ALT = { day: scene.getAttribute('alt'), noel: 'Illustration : la forteresse de verre sous la neige, décorée de guirlandes et de couronnes de Noël, avec devant elle une barricade enneigée, des cadeaux et un bonhomme de neige.' };
+  const apply = on => {
+    document.documentElement.classList.toggle('noel', on);
+    $('skin').setAttribute('aria-pressed', on ? 'true' : 'false');
+    $('skin').querySelector('span').textContent = on ? 'Solstice' : 'Solstice';
+    $('skin').title = on ? 'Désactiver le skin de Noël' : 'Activer le skin de Noël';
+    scene.src = on ? IMG.noel : IMG.day;
+    scene.alt = on ? ALT.noel : ALT.day;
+  };
+  apply(saved === null ? seasonal : saved === '1');
+  $('skin').addEventListener('click', () => {
+    const on = !document.documentElement.classList.contains('noel');
+    apply(on);
+    try { localStorage.setItem(KEY, on ? '1' : '0'); } catch (e) {}
+  });
+}
 }

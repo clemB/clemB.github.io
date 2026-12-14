@@ -244,3 +244,36 @@ sub,sup{font-size:13px}
 @media(max-width:600px){.news{grid-template-columns:48px minmax(0,1fr);gap:10px}.seal{width:48px;height:48px;font-size:10px}.seal b{font-size:17px}.feed::before{left:23px}.ntext{font-size:15px}}
 .tcard.known .front{filter:grayscale(1);opacity:.55;box-shadow:none;border-style:dashed}.tcard.known .inner{transition:none}
 .face .past{font:800 10px Nunito,sans-serif;text-transform:none;opacity:.85}
+
+/* skin de Noël */
+.skin{position:absolute;top:12px;right:12px;z-index:3;display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:4px 14px;border-radius:999px;border:3px solid var(--wood);background:var(--parch);color:var(--ink);font:800 14px Nunito,sans-serif;cursor:pointer;box-shadow:0 3px 0 var(--wood)}
+.skin .ti{font-size:18px;color:#4a90d9}
+.skin[aria-pressed=true]{background:#1f7a3a;color:#fff}.skin[aria-pressed=true] .ti{color:#fff}
+.skin:focus-visible{outline:3px solid var(--red);outline-offset:3px}
+.snow{position:fixed;inset:0;z-index:40;pointer-events:none;overflow:hidden;display:none}
+.noel .snow{display:block}
+.flake{position:absolute;top:-24px;color:#fff;text-shadow:0 0 3px rgba(30,70,120,.6);animation:fall linear infinite;will-change:transform}
+@keyframes fall{to{transform:translate3d(var(--dx),calc(100vh + 40px),0) rotate(300deg)}}
+@media (prefers-reduced-motion:reduce){.snow{display:none!important}}
+.garland{display:none;position:absolute;left:0;right:0;bottom:0;height:22px;z-index:2;pointer-events:none;
+  background-image:radial-gradient(circle at 50% 40%,#ff7a5c 0 6px,#d9412a 7px,transparent 8px),radial-gradient(circle at 50% 40%,#ffe07a 0 6px,#e0a526 7px,transparent 8px),radial-gradient(circle at 50% 40%,#7ed98f 0 6px,#2f9a48 7px,transparent 8px),radial-gradient(circle at 50% 40%,#8cc4ff 0 6px,#3b7fd0 7px,transparent 8px);
+  background-size:112px 22px;background-repeat:repeat-x;background-position:0 4px,28px 8px,56px 4px,84px 8px;
+  filter:drop-shadow(0 0 4px rgba(255,220,120,.7));animation:twinkle 1.6s steps(2) infinite}
+.noel .garland{display:block}
+@keyframes twinkle{50%{filter:drop-shadow(0 0 8px rgba(255,220,120,.95)) brightness(1.35)}}
+.noel .ribbon{background:#1f7a3a}
+.noel .season{background:#1f7a3a;color:#fff}
+@media(max-width:600px){.skin{top:8px;right:8px;min-height:36px;padding:2px 10px;font-size:13px}}
+/* congère de neige entre le contenu et le pied de page */
+.foot{position:relative}
+.noel .foot{margin-top:60px;padding-top:70px}
+.noel .foot::before{content:"";position:absolute;left:0;right:0;top:-46px;height:96px;pointer-events:none;
+  --sn:light-dark(#ffffff,#dfe8f2);
+  background:
+    radial-gradient(ellipse 70px 30px at 50% 100%,var(--sn) 97%,transparent 100%) 0 0/140px 46px repeat-x,
+    radial-gradient(ellipse 95px 40px at 50% 100%,var(--sn) 97%,transparent 100%) 60px 12px/210px 46px repeat-x,
+    radial-gradient(ellipse 55px 22px at 50% 100%,var(--sn) 97%,transparent 100%) 25px 22px/95px 36px repeat-x,
+    radial-gradient(ellipse 80px 26px at 50% 0,var(--sn) 97%,transparent 100%) 30px 64px/170px 32px repeat-x,
+    radial-gradient(ellipse 50px 18px at 50% 0,var(--sn) 97%,transparent 100%) 110px 64px/120px 30px repeat-x,
+    linear-gradient(var(--sn),var(--sn)) 0 46px/100% 20px no-repeat;
+  filter:drop-shadow(0 -3px 0 light-dark(rgba(140,180,215,.45),rgba(20,30,50,.5)))}

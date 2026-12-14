@@ -1,7 +1,7 @@
 {
 const BLOCKS = ['2026-10-06','2026-10-08','2026-10-13','2026-10-15','2026-10-19','2026-10-20','2026-11-03','2026-11-10','2026-11-12','2026-11-17','2026-11-20','2026-11-26','2026-12-01','2026-12-08','2026-12-09'];
-const HOLIDAY = '2026-11-11', BREAK_WEEK = '2026-10-26', END = '2026-12-10';
-const MONTHS = [['Octobre', 4], ['Novembre', 4], ['Décembre', 2]];
+const HOLIDAY = '2026-11-11', BREAK_WEEK = '2026-10-26', END = '2026-12-14';
+const MONTHS = [['Octobre', 4], ['Novembre', 4], ['Décembre', 3]];
 const QUALIF = ['', 'Jour maudit', 'Jour déchu', '', ''];
 
 const ACH = [
@@ -23,7 +23,7 @@ const QST = [
   ['Semaine noire', 'Bloquer les 5 jours d\'une même semaine.', '2/5', 40],
   ['Le collectionneur', '10 mardis bloqués', '8/10', 80],
   ['Le cap des 20', 'Atteindre 20 blocages', '15/20', 75],
-  ['Majorité absolue', 'Assiéger plus de la moitié des jours', '35 %', 70]
+  ['Majorité absolue', 'Assiéger plus de la moitié des jours', '33 %', 66]
 ];
 
 const iso = d => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
@@ -136,18 +136,27 @@ $('leg').innerHTML = LEG.map(l =>
 
 /* grimoire + oracle */
 const LAST = wi - 1;
-const LABELS = ['Lun 14', 'Mar 15', 'Mer 16', 'Jeu 17', 'Ven 18'];
+/* semaine prédite par l'oracle : les jours déjà passés (jusqu'à END) sont révélés d'office */
+const ORACLE_MONDAY = '2026-12-14';
+const SHORT = ['Lun', 'Mar', 'Mer', 'Jeu', 'Ven'];
+const WEEK = [0, 1, 2, 3, 4].map(i => { const d = new Date(ORACLE_MONDAY + 'T12:00'); d.setDate(d.getDate() + i); return iso(d); });
+const KNOWN = WEEK.map(s => s <= END);
+const LABELS = WEEK.map((s, i) => SHORT[i] + ' ' + (+s.slice(8, 10)));
 const NAMES = ['lundi', 'mardi', 'mercredi', 'jeudi', 'vendredi'];
 const pct = x => Math.round(x * 100) + '\u202f%';
 const WAIT = 'L\'oracle attend qu\'on l\'interroge…';
 const still = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 let P = [];
 
+const front = (i, x, past) => '<span class="d">' + LABELS[i] + '</span><i class="ti ' + (x ? 'ti-barrier-block' : 'ti-lock-open') + '" aria-hidden="true"></i><b>' + (x ? 'Bloqué' : 'Libre') + '</b>' + (past ? '<span class="past">passé</span>' : '');
 function renderDeck() {
-  $('pred').innerHTML = P.map((p, i) =>
-    '<div class="tcard" id="p' + i + '"><div class="inner">' +
-    '<div class="face back"><span class="d">' + LABELS[i] + '</span><i class="ti ti-crystal-ball" aria-hidden="true"></i><b>' + pct(p) + '</b></div>' +
-    '<div class="face front" aria-hidden="true"></div></div></div>').join('');
+  $('pred').innerHTML = P.map((p, i) => {
+    const x = BLOCKS.includes(WEEK[i]);
+    return '<div class="tcard' + (KNOWN[i] ? ' known flip' : '') + '" id="p' + i + '"><div class="inner">' +
+      '<div class="face back"><span class="d">' + LABELS[i] + '</span><i class="ti ti-crystal-ball" aria-hidden="true"></i><b>' + pct(p) + '</b></div>' +
+      (KNOWN[i] ? '<div class="face front' + (x ? ' hit' : '') + '">' + front(i, x, true) + '</div>' : '<div class="face front" aria-hidden="true"></div>') +
+      '</div></div>';
+  }).join('');
 }
 function calc(lambda) {
   P = [0, 1, 2, 3, 4].map(j => {
@@ -156,8 +165,9 @@ function calc(lambda) {
     return (a + 1) / (b + 2);
   });
   renderDeck();
-  $('exp').textContent = P.reduce((s, p) => s + p, 0).toFixed(1).replace('.', ',');
-  $('one').textContent = pct(1 - P.reduce((s, p) => s * (1 - p), 1));
+  const open = P.filter((_, i) => !KNOWN[i]);
+  $('exp').textContent = open.reduce((s, p) => s + p, 0).toFixed(1).replace('.', ',');
+  $('one').textContent = pct(1 - open.reduce((s, p) => s * (1 - p), 1));
   $('res').textContent = WAIT; $('res').classList.remove('done');
 }
 const lam = $('lam');
@@ -175,12 +185,13 @@ $('cta').addEventListener('click', e => {
 $('roll').addEventListener('click', () => roll());
 
 function reveal() {
-  const r = P.map(p => Math.random() < p);
+  const r = P.map((p, i) => KNOWN[i] ? BLOCKS.includes(WEEK[i]) : Math.random() < p);
   r.forEach((x, i) => {
+    if (KNOWN[i]) return;
     const f = document.querySelector('#p' + i + ' .front');
     f.className = 'face front' + (x ? ' hit' : '');
     f.removeAttribute('aria-hidden');
-    f.innerHTML = '<span class="d">' + LABELS[i] + '</span><i class="ti ' + (x ? 'ti-barrier-block' : 'ti-lock-open') + '" aria-hidden="true"></i><b>' + (x ? 'Bloqué' : 'Libre') + '</b>';
+    f.innerHTML = front(i, x, false);
     $('p' + i).classList.add('flip');
   });
   const hits = NAMES.filter((_, i) => r[i]);
@@ -193,7 +204,6 @@ function reveal() {
     openPop(r);
   }, still() ? 0 : 1100);
 }
-const SHORT = ['Lun', 'Mar', 'Mer', 'Jeu', 'Ven'];
 let lastFocus = null;
 function openPop(r) {
   const hits = NAMES.filter((_, i) => r[i]);
@@ -220,10 +230,10 @@ $('pop').addEventListener('click', e => { if (e.target === $('pop')) closePop();
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('pop').hidden) closePop(); });
 function roll() {
   if (busy) return; busy = true; $('roll').disabled = true;
-  const shown = document.querySelector('.tcard.flip');
+  const shown = document.querySelector('.tcard.flip:not(.known)');
   $('res').textContent = 'L\'oracle consulte les astres…'; $('res').classList.remove('done');
   if (shown) {
-    document.querySelectorAll('.tcard').forEach(c => c.classList.remove('flip'));
+    document.querySelectorAll('.tcard:not(.known)').forEach(c => c.classList.remove('flip'));
     setTimeout(reveal, still() ? 0 : 1100);
   } else reveal();
 }

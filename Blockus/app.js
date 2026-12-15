@@ -1,19 +1,18 @@
 {
-const BLOCKS = ['2026-10-06','2026-10-08','2026-10-13','2026-10-15','2026-10-19','2026-10-20','2026-11-03','2026-11-10','2026-11-12','2026-11-17','2026-11-20','2026-11-26','2026-12-01','2026-12-08','2026-12-09'];
-const HOLIDAY = '2026-11-11', BREAK_WEEK = '2026-10-26', END = '2026-12-14';
+/* BLOCKS, HOLIDAY, BREAK_WEEK et END sont dans data.js, partagé avec la page de jeu */
 const MONTHS = [['Octobre', 4], ['Novembre', 4], ['Décembre', 3]];
 const QUALIF = ['', 'Jour maudit', 'Jour déchu', '', ''];
 
 const ACH = [
   ['ti-building-church', '#7a2f8f', 'Le sanctuaire du mercredi', 'Bloquer un mercredi', '9 déc.'],
   ['ti-crown', '#b8860b', 'Grand chelem', 'Bloquer au moins une fois chaque jour de la semaine, sur toute la saison', '5 jours sur 5'],
-  ['ti-skull', '#c0392b', 'Le fléau du mardi', 'Bloquer presque tous les mardis', '8 mardis sur 9'],
+  ['ti-skull', '#c0392b', 'Le fléau du mardi', 'Bloquer presque tous les mardis', '9 mardis sur 10'],
   ['ti-repeat', '#a0522d', 'La série maudite', 'Enchaîner les mardis bloqués', '6 d\'affilée'],
   ['ti-arrow-back-up', '#2f6fb3', 'Le retour du Jedi', 'Rebloquer un jeudi après une longue absence', '12 nov.'],
   ['ti-swords', '#8e2b2b', 'La règle des deux', '2 blocages dans une même semaine', '6 fois'],
   ['ti-bolt', '#d9822b', 'Double barricade', 'Bloquer 2 jours d\'affilée', '2 fois'],
   ['ti-run', '#3f8a3a', 'Pas de répit', 'Bloquer dès la semaine de rentrée', '3 nov.'],
-  ['ti-flame', '#b03a6a', 'Increvable', 'Toucher chaque semaine de cours', '9 semaines sur 9'],
+  ['ti-flame', '#b03a6a', 'Increvable', 'Toucher chaque semaine de cours', '10 semaines sur 10'],
   ['ti-player-play', '#6a4fb3', 'Coup d\'envoi', 'Lancer le mouvement', '6 oct.']
 ];
 const QST = [
@@ -21,10 +20,18 @@ const QST = [
   ['Jamais deux sans trois', '3 blocages dans une même semaine', '2/3', 67],
   ['Triple barricade', 'Bloquer 3 jours d\'affilée', '2/3', 67],
   ['Semaine noire', 'Bloquer les 5 jours d\'une même semaine.', '2/5', 40],
-  ['Le collectionneur', '10 mardis bloqués', '8/10', 80],
-  ['Le cap des 20', 'Atteindre 20 blocages', '15/20', 75],
-  ['Majorité absolue', 'Assiéger plus de la moitié des jours', '33 %', 66]
+  ['Le collectionneur', '10 mardis bloqués', '9/10', 90],
+  ['Le cap des 20', 'Atteindre 20 blocages', '16/20', 80],
+  ['Majorité absolue', 'Assiéger plus de la moitié des jours', '35 %', 70]
 ];
+/* le Grinch : un blocage dans l'ultime semaine avant le Solstice accomplit la quête */
+const GRINCH_DAY = BLOCKS.find(d => d >= GRINCH_FROM && d <= GRINCH_TO);
+const dayLabel = s => new Date(s + 'T12:00').toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' });
+if (GRINCH_DAY) {
+  const k = QST.findIndex(q => q[0] === 'Le Grinch');
+  if (k >= 0) QST.splice(k, 1);
+  ACH.unshift(['ti-christmas-tree', '#2f7a1e', 'Le Grinch', 'Bloquer la dernière semaine avant le Solstice', dayLabel(GRINCH_DAY)]);
+}
 
 const iso = d => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
 const $ = id => document.getElementById(id);
@@ -104,6 +111,7 @@ const NEWS = [
   ['2026-12-08', '8 déc.', 'Le mardi tombe pour la huitième fois. Les scribes ouvrent le registre : depuis le début du siège, pas une seule semaine de cours n\'a échappé aux légions. Barricadia ne se contente plus de frapper, elle s\'est installée.', ['Le fléau du mardi', 'Increvable']],
   ['2026-12-09', '9 déc.', 'Au lendemain du huitième mardi, l\'impensable se produit : l\'aura qui protégeait le mercredi se dissipe, et les barricades se dressent pour la première fois au milieu de la semaine. Le dernier sanctuaire est tombé. Aucun jour ne résiste plus aux légions de Barricadia.', ['Le sanctuaire du mercredi', 'Grand chelem']]
 ];
+if (GRINCH_DAY && !NEWS.some(n => n[0] === GRINCH_DAY)) NEWS.push([GRINCH_DAY, dayLabel(GRINCH_DAY), 'Nul ne sait d\'où elle vient. Cette nuit, une créature que les anciens nomment le Voleur de Solstice est parvenue jusqu\'au royaume de Renaudel pour prêter main-forte au Blocus. Au matin, la forteresse de verre luisait d\'un vert maladif, et les grilles étaient closes.<br>On dit qu\'elle dérobe les rituels d\'apprentissage ! Parviendra-t-elle à éteindre les dernières lueurs du savoir ?', ['Le Grinch']]);
 {
   const sorted = NEWS.slice().sort((a, b) => b[0].localeCompare(a[0]));
   const item = (n, i) => {
@@ -238,14 +246,11 @@ function roll() {
   } else reveal();
 }
 
-/* skin de Noël (fête du Solstice) : actif par défaut entre SOLSTICE_FROM et SOLSTICE_TO, activable à tout moment avec le bouton */
+/* skin de Noël (fête du Solstice) : actif entre SOLSTICE_FROM et SOLSTICE_TO */
 {
-  const KEY = 'blockus-solstice';
   const SOLSTICE_FROM = '2026-12-14', SOLSTICE_TO = '2026-12-20';
   const today = iso(new Date());
   const seasonal = today >= SOLSTICE_FROM && today <= SOLSTICE_TO;
-  let saved = null;
-  try { saved = localStorage.getItem(KEY); } catch (e) {}
   const flakes = $('snow');
   for (let k = 0; k < 40; k++) {
     const f = document.createElement('span');
@@ -263,19 +268,28 @@ function roll() {
   const scene = document.querySelector('.scene');
   const IMG = { day: scene.getAttribute('src'), noel: 'hero-noel.jpg' };
   const ALT = { day: scene.getAttribute('alt'), noel: 'Illustration : la forteresse de verre sous la neige, décorée de guirlandes et de couronnes de Noël, avec devant elle une barricade enneigée, des cadeaux et un bonhomme de neige.' };
+  /* skin du Grinch : prend la place du Solstice dès que la quête est accomplie (aperçu possible avec #grinch dans l'adresse) */
+  const GRINCH = !!GRINCH_DAY || location.hash === '#grinch' || (typeof GRINCH_PREVIEW !== 'undefined' && GRINCH_PREVIEW);
+  IMG.grinch = 'grinch.jpg';
+  ALT.grinch = 'Illustration : la forteresse de verre sous un ciel d\'orage, baignée d\'une lueur verte, avec ses guirlandes vertes et sa barricade enneigée.';
   const apply = on => {
     document.documentElement.classList.toggle('noel', on);
-    $('skin').setAttribute('aria-pressed', on ? 'true' : 'false');
-    $('skin').querySelector('span').textContent = on ? 'Solstice' : 'Solstice';
-    $('skin').title = on ? 'Désactiver le skin de Noël' : 'Activer le skin de Noël';
-    scene.src = on ? IMG.noel : IMG.day;
-    scene.alt = on ? ALT.noel : ALT.day;
+    document.documentElement.classList.toggle('grinch', on && GRINCH);
+    scene.src = on ? (GRINCH ? IMG.grinch : IMG.noel) : IMG.day;
+    scene.alt = on ? (GRINCH ? ALT.grinch : ALT.noel) : ALT.day;
+    if (on && GRINCH) smoke();
   };
-  apply(saved === null ? seasonal : saved === '1');
-  $('skin').addEventListener('click', () => {
-    const on = !document.documentElement.classList.contains('noel');
-    apply(on);
-    try { localStorage.setItem(KEY, on ? '1' : '0'); } catch (e) {}
-  });
+  /* fumée verte qui envahit l'écran puis se dissipe */
+  function smoke() {
+    const el = $('smoke');
+    if (still() || el.classList.contains('go')) return;
+    el.innerHTML = Array.from({ length: 14 }, (_, k) => {
+      const a = k / 14 * Math.PI * 2;
+      return '<span class="puff" style="--x:' + (8 + Math.random() * 84).toFixed(1) + '%;--y:' + (10 + Math.random() * 80).toFixed(1) + '%;--s:' + (35 + Math.random() * 30).toFixed(0) + 'vmax;--dx:' + (Math.cos(a) * 30).toFixed(0) + 'vw;--dy:' + (Math.sin(a) * 25 - 10).toFixed(0) + 'vh;--d:' + (Math.random() * 0.5).toFixed(2) + 's"></span>';
+    }).join('');
+    el.classList.add('go');
+    setTimeout(() => { el.classList.remove('go'); el.innerHTML = ''; }, 4600);
+  }
+  apply(GRINCH || seasonal);
 }
 }

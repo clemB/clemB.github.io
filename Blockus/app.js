@@ -22,7 +22,7 @@ const QST = [
   ['Semaine noire', 'Bloquer les 5 jours d\'une même semaine.', '2/5', 40],
   ['Le collectionneur', '10 mardis bloqués', '9/10', 90],
   ['Le cap des 20', 'Atteindre 20 blocages', '16/20', 80],
-  ['Majorité absolue', 'Assiéger plus de la moitié des jours', '35 %', 70]
+  ['Majorité absolue', 'Assiéger plus de la moitié des jours', '34 %', 68]
 ];
 /* le Grinch : un blocage dans l'ultime semaine avant le Solstice accomplit la quête */
 const GRINCH_DAY = BLOCKS.find(d => d >= GRINCH_FROM && d <= GRINCH_TO);

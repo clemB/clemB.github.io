@@ -1,7 +1,7 @@
 {
 /* BLOCKS, HOLIDAY, BREAK_WEEK et END sont dans data.js, partagé avec la page de jeu */
-const MONTHS = [['Octobre', 4], ['Novembre', 4], ['Décembre', 3]];
-const QUALIF = ['', 'Jour maudit', 'Jour déchu', '', ''];
+const MONTHS = [['Octobre', 4], ['Novembre', 4], ['Décembre', 5]];
+const QUALIF = ['', 'Jour maudit', '', '', ''];
 
 const ACH = [
   ['ti-building-church', '#7a2f8f', 'Le sanctuaire du mercredi', 'Bloquer un mercredi', '9 déc.'],
@@ -22,7 +22,7 @@ const QST = [
   ['Semaine noire', 'Bloquer les 5 jours d\'une même semaine.', '2/5', 40],
   ['Le collectionneur', '10 mardis bloqués', '9/10', 90],
   ['Le cap des 20', 'Atteindre 20 blocages', '16/20', 80],
-  ['Majorité absolue', 'Assiéger plus de la moitié des jours', '34 %', 68]
+  ['Majorité absolue', 'Assiéger plus de la moitié des jours', '33 %', 66]
 ];
 /* le Grinch : un blocage dans l'ultime semaine avant le Solstice accomplit la quête */
 const GRINCH_DAY = BLOCKS.find(d => d >= GRINCH_FROM && d <= GRINCH_TO);
@@ -43,9 +43,11 @@ let monday = new Date(2026, 9, 5), wi = 0, delay = 0;
 MONTHS.forEach(([name, rows]) => {
   for (let r = 0; r < rows; r++) {
     if (r === 0) html += '<div class="mo" style="grid-row:span ' + rows + '">' + name + '</div>';
-    const isBreak = iso(monday) === BREAK_WEEK;
+    const isTruce = TRUCE_WEEKS.includes(iso(monday));
+    const isBreak = iso(monday) === BREAK_WEEK || isTruce;
     let n = 0;
-    if (isBreak) html += '<div class="slot v"><i class="ti ti-pumpkin-scary" aria-hidden="true"></i> Fête des Morts <i class="ti ti-pumpkin-scary" aria-hidden="true"></i></div>';
+    if (isTruce) html += '<div class="slot v sol"><i class="ti ti-christmas-tree" aria-hidden="true"></i> Trêve du Solstice <i class="ti ti-christmas-tree" aria-hidden="true"></i></div>';
+    else if (isBreak) html += '<div class="slot v"><i class="ti ti-pumpkin-scary" aria-hidden="true"></i> Fête des Morts <i class="ti ti-pumpkin-scary" aria-hidden="true"></i></div>';
     for (let i = 0; i < 5 && !isBreak; i++) {
       const d = new Date(monday); d.setDate(monday.getDate() + i);
       const s = iso(d);
@@ -112,6 +114,7 @@ const NEWS = [
   ['2026-12-09', '9 déc.', 'Au lendemain du huitième mardi, l\'impensable se produit : l\'aura qui protégeait le mercredi se dissipe, et les barricades se dressent pour la première fois au milieu de la semaine. Le dernier sanctuaire est tombé. Aucun jour ne résiste plus aux légions de Barricadia.', ['Le sanctuaire du mercredi', 'Grand chelem']]
 ];
 if (GRINCH_DAY && !NEWS.some(n => n[0] === GRINCH_DAY)) NEWS.push([GRINCH_DAY, dayLabel(GRINCH_DAY), 'Nul ne sait d\'où elle vient. Cette nuit, une créature que les anciens nomment le Voleur de Solstice est parvenue jusqu\'au royaume de Renaudel pour prêter main-forte au Blocus. Au matin, la forteresse de verre luisait d\'un vert maladif, et les grilles étaient closes.<br>On dit qu\'elle dérobe les rituels d\'apprentissage ! Parviendra-t-elle à éteindre les dernières lueurs du savoir ?', ['Le Grinch']]);
+NEWS.push(['2026-12-18', '18 déc.', 'Après une longue nuit de pourparlers à la lueur des chandelles, les émissaires de Renaudel et de Barricadia ont négocié la trêve du Solstice d\'hiver. Pendant deux semaines, les barrières seront rangées, les légions regagneront leurs foyers, laissant la forteresse de verre sommeiller sous la neige.<br>Le crieur souhaite à tous les Renaudeliens de joyeuses célébrations du Solstice.<br>Rendez-vous à la nouvelle lune de janvier… si les astres le permettent.', []]);
 {
   const sorted = NEWS.slice().sort((a, b) => b[0].localeCompare(a[0]));
   const item = (n, i) => {
@@ -145,7 +148,7 @@ $('leg').innerHTML = LEG.map(l =>
 /* grimoire + oracle */
 const LAST = wi - 1;
 /* semaine prédite par l'oracle : les jours déjà passés (jusqu'à END) sont révélés d'office */
-const ORACLE_MONDAY = '2026-12-14';
+const ORACLE_MONDAY = '2027-01-04';
 const SHORT = ['Lun', 'Mar', 'Mer', 'Jeu', 'Ven'];
 const WEEK = [0, 1, 2, 3, 4].map(i => { const d = new Date(ORACLE_MONDAY + 'T12:00'); d.setDate(d.getDate() + i); return iso(d); });
 const KNOWN = WEEK.map(s => s <= END);
@@ -246,9 +249,9 @@ function roll() {
   } else reveal();
 }
 
-/* skin de Noël (fête du Solstice) : actif entre SOLSTICE_FROM et SOLSTICE_TO */
+/* skin de Noël (fête du Solstice) : actif entre SOLSTICE_FROM et SOLSTICE_TO, trêve comprise */
 {
-  const SOLSTICE_FROM = '2026-12-14', SOLSTICE_TO = '2026-12-20';
+  const SOLSTICE_FROM = '2026-12-14', SOLSTICE_TO = '2027-01-03';
   const today = iso(new Date());
   const seasonal = today >= SOLSTICE_FROM && today <= SOLSTICE_TO;
   const flakes = $('snow');
@@ -268,8 +271,8 @@ function roll() {
   const scene = document.querySelector('.scene');
   const IMG = { day: scene.getAttribute('src'), noel: 'hero-noel.jpg' };
   const ALT = { day: scene.getAttribute('alt'), noel: 'Illustration : la forteresse de verre sous la neige, décorée de guirlandes et de couronnes de Noël, avec devant elle une barricade enneigée, des cadeaux et un bonhomme de neige.' };
-  /* skin du Grinch : prend la place du Solstice dès que la quête est accomplie (aperçu possible avec #grinch dans l'adresse) */
-  const GRINCH = !!GRINCH_DAY || location.hash === '#grinch' || (typeof GRINCH_PREVIEW !== 'undefined' && GRINCH_PREVIEW);
+  /* skin du Grinch : retiré pour la trêve ; reste visible en aperçu avec #grinch dans l'adresse ou GRINCH_PREVIEW (aperçu possible avec #grinch dans l'adresse) */
+  const GRINCH = location.hash === '#grinch' || (typeof GRINCH_PREVIEW !== 'undefined' && GRINCH_PREVIEW);
   IMG.grinch = 'grinch.jpg';
   ALT.grinch = 'Illustration : la forteresse de verre sous un ciel d\'orage, baignée d\'une lueur verte, avec ses guirlandes vertes et sa barricade enneigée.';
   const apply = on => {
@@ -291,5 +294,16 @@ function roll() {
     setTimeout(() => { el.classList.remove('go'); el.innerHTML = ''; }, 4600);
   }
   apply(GRINCH || seasonal);
+}
+
+/* chroniques : fenêtre ouverte depuis l'en-tête */
+{
+  let back = null;
+  const open = () => { back = document.activeElement; $('lorePop').hidden = false; $('loreClose').focus(); };
+  const close = () => { $('lorePop').hidden = true; if (back && back.focus) back.focus(); };
+  $('loreOpen').addEventListener('click', open);
+  $('loreClose').addEventListener('click', close);
+  $('lorePop').addEventListener('click', e => { if (e.target === $('lorePop')) close(); });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('lorePop').hidden) close(); });
 }
 }

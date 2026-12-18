@@ -22,24 +22,13 @@
     <p class="season" id="season">Saison 1 · automne 2026</p>
     <h1><i class="ti ti-barrier-block" aria-hidden="true"></i> Block'us<span class="post">Chronicles of Barricadia</span></h1>
     <p class="lede"><span id="nWeeks">Neuf</span> semaines d'assauts, <span id="nBlocksW">quinze</span> barricades et un mardi maudit. Quand frapperont les légions de Barricadia ?</p>
+    <p class="lore-line"><button class="lore-link" id="loreOpen" type="button"><i class="ti ti-book-2" aria-hidden="true"></i> Lire les chroniques</button></p>
     <a class="btn big cta" href="#oracle" id="cta"><i class="ti ti-crystal-ball" aria-hidden="true"></i> Prédire les prochains assauts</a>
     <div class="hud" id="hud"></div>
   </div>
 </header>
 
 <main>
-  <section class="band lore-band">
-    <article class="panel lore">
-      <h2 class="ribbon">Chroniques de Barricadia</h2>
-      <div class="lore-text">
-      <p>En l'an VI après la Grande Épidémie, alors que les feuilles d'automne tapissaient les collines, le paisible royaume de Renaudel vit s'élever à ses portes une étrange et redoutable fortification. On l'appela : le Blocus.</p>
-      <p>C'est au sixième jour d'octobre que les légions de Barricadia frappèrent pour la première fois. À l'aube, elles érigeaient devant la grande forteresse de verre de fragiles remparts faits de poubelles et de barrières. Aussi vite apparus, ces ouvrages disparaissaient mystérieusement dès le lendemain. Mais bientôt, le mal prit racine et se propagea au fil des semaines. Le mardi devint un jour maudit entre tous, frappé par la malédiction de l'entrave. Seul le mercredi, protégé par une aura aussi inexplicable que bienveillante, demeurait inviolé.</p>
-      <p>La trêve sacrée de la Fête des Morts offrit aux Renaudeliens une semaine de répit bien méritée. Mais sitôt les chrysanthèmes fanés, le Blocus se dressa de nouveau, plus tenace que jamais. Les voies d'accès furent à nouveau coupées, condamnant les braves gens du royaume à errer devant les grilles closes, incapables d'accomplir leurs quêtes quotidiennes et leurs rituels d'apprentissage.</p>
-      <p>Aujourd'hui, nul ne sait combien de lunes dureront les assauts de Barricadia. Dans l'ombre, on murmure qu'un Oracle au pouvoir occulte peut prédire l'issue du siège, à l'aide de ses dés runiques, de ses formules obscures et de son palantír braqué sur Barricadia.</p>
-      <p>Tapie dans les brumes de l'hiver, une sombre menace plane déjà sur l'ultime semaine avant la Fête du Solstice…</p>
-      </div>
-    </article>
-  </section>
   <section class="band news-band">
     <div class="panel crier">
       <h2 class="ribbon">Le crieur de Renaudel</h2>
@@ -95,7 +84,7 @@
           </details>
         </div>
         <div class="dice">
-          <h3 class="sub"><i class="ti ti-cards" aria-hidden="true"></i> Le tirage<a href="#note2" aria-label="voir la note">**</a> <span class="when">semaine du 14 déc.</span></h3>
+          <h3 class="sub"><i class="ti ti-cards" aria-hidden="true"></i> Le tirage<a href="#note2" aria-label="voir la note">**</a> <span class="when">semaine du 4 janv.</span></h3>
           <div class="memo">
             <label class="mlab" for="lam"><i class="ti ti-brain" aria-hidden="true"></i> Mémoire de l'oracle</label>
             <div class="ends" aria-hidden="true">
@@ -135,6 +124,20 @@
       <button class="btn" id="popAgain"><i class="ti ti-refresh" aria-hidden="true"></i> Réinterroger</button>
       <button class="btn ghost" id="popClose">Fermer</button>
     </div>
+  </div>
+</div>
+
+<div class="pop lore-pop" id="lorePop" hidden>
+  <div class="pop-card lore-card" role="dialog" aria-modal="true" aria-labelledby="loreT">
+    <button class="lore-close" id="loreClose" type="button" aria-label="Fermer les chroniques"><i class="ti ti-x" aria-hidden="true"></i></button>
+    <h2 id="loreT">Chroniques de Barricadia</h2>
+    <div class="lore-text">
+      <p>En l'an VI après la Grande Épidémie, alors que les feuilles d'automne tapissaient les collines, le paisible royaume de Renaudel vit s'élever à ses portes une étrange et redoutable fortification. On l'appela : le Blocus.</p>
+      <p>C'est au sixième jour d'octobre que les légions de Barricadia frappèrent pour la première fois. À l'aube, elles érigeaient devant la grande forteresse de verre de fragiles remparts faits de poubelles et de barrières. Aussi vite apparus, ces ouvrages disparaissaient mystérieusement dès le lendemain. Mais bientôt, le mal prit racine et se propagea au fil des semaines. Le mardi devint un jour maudit entre tous, frappé par la malédiction de l'entrave. Seul le mercredi, protégé par une aura aussi inexplicable que bienveillante, demeurait inviolé.</p>
+      <p>La trêve sacrée de la Fête des Morts offrit aux Renaudeliens une semaine de répit bien méritée. Mais sitôt les chrysanthèmes fanés, le Blocus se dressa de nouveau, plus tenace que jamais. Les voies d'accès furent à nouveau coupées, condamnant les braves gens du royaume à errer devant les grilles closes, incapables d'accomplir leurs quêtes quotidiennes et leurs rituels d'apprentissage.</p>
+      <p>Aujourd'hui, nul ne sait combien de lunes dureront les assauts de Barricadia. Dans l'ombre, on murmure qu'un Oracle au pouvoir occulte peut prédire l'issue du siège, à l'aide de ses dés runiques, de ses formules obscures et de son palantír braqué sur Barricadia.</p>
+      <p>Tapie dans les brumes de l'hiver, une sombre menace plane déjà sur l'ultime semaine avant la Fête du Solstice…</p>
+      </div>
   </div>
 </div>
 
